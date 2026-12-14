@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>Ableitung im Sachzusammenhang</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+  --bg:#F4F7FB; --surface:#FFFFFF; --hell:#EAF1FA; --fg:#18212E; --muted:#596476; --line:#D6DFEA; --grid:#E6ECF3;
+  --accent:#1F5FA8; --accent-fg:#FFFFFF;
+  --s1:#1F5FA8; --s2:#C0392B; --s3:#2E8B57; --s4:#E07B18; --s5:#7B4BB7;
+  --s1-pale:#C6D6EC; --s2-pale:#F0C6C0;
+  --ref:#18212E; --band:rgba(242,194,48,.30); --dim:#E3E8EF;
+  --gelb:#F2C230; --gelb-bg:#FDF4D6;
+  --f-display:"Lexend","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F141B; --surface:#171F2A; --hell:#1C2836; --fg:#E5EBF2; --muted:#9BA7B8; --line:#2B3747; --grid:#222C39;
+  --accent:#6EA6EA; --accent-fg:#0F141B;
+  --s1:#6EA6EA; --s2:#E8624F; --s3:#4FB582; --s4:#F0A04B; --s5:#B08AE6;
+  --s1-pale:#253A55; --s2-pale:#5C2C27;
+  --ref:#E5EBF2; --band:rgba(233,192,74,.22); --dim:#1F2833;
+  --gelb:#E9C04A; --gelb-bg:#2E2814; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F141B; --surface:#171F2A; --hell:#1C2836; --fg:#E5EBF2; --muted:#9BA7B8; --line:#2B3747; --grid:#222C39;
+  --accent:#6EA6EA; --accent-fg:#0F141B;
+  --s1:#6EA6EA; --s2:#E8624F; --s3:#4FB582; --s4:#F0A04B; --s5:#B08AE6;
+  --s1-pale:#253A55; --s2-pale:#5C2C27;
+  --ref:#E5EBF2; --band:rgba(233,192,74,.22); --dim:#1F2833;
+  --gelb:#E9C04A; --gelb-bg:#2E2814; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;
+  font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:700}
+h2{font-size:1.15rem;font-weight:600}
+p{margin:0}
+.ol{text-decoration:overline;text-decoration-thickness:1.5px}
+header{display:flex;flex-direction:column;gap:8px;border-bottom:3px solid var(--accent);padding-bottom:16px}
+.eyebrow{font-family:var(--f-display);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.eyebrow a{color:inherit}
+.lead{color:var(--muted);max-width:68ch}
+.main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel,.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{gap:10px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:820px){.row2{grid-template-columns:minmax(0,1fr)}}
+.headrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sub,.hint{color:var(--muted);font-size:.9rem}
+.ctrl{display:flex;flex-direction:column;gap:6px}
+.ctrl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctrl-top label{font-weight:600}
+.smalllabel,.ctrl>label:not(.check){font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.num{display:flex;align-items:center;gap:4px;font-weight:700}
+.num input{width:4.8em;font:inherit;font-weight:700;text-align:right;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:9px 14px;font-weight:700}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btnrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.btnrow .btn{padding:8px 4px}
+.chip{border:1px solid var(--line);background:var(--hell);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:.9rem}
+.chip:hover{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--surface);color:var(--fg);padding:7px 6px;font-size:.9rem;line-height:1.25}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);font-weight:700}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.95rem}
+.check input{accent-color:var(--accent);margin-top:4px}
+.bignum{font-family:var(--f-display);font-size:2.4rem;font-weight:700;line-height:1;color:var(--accent)}
+canvas.chart{display:block;width:100%;height:280px}
+@media (max-width:640px){canvas.chart{height:230px}}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--muted)}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:18px;height:10px;border-radius:2px}
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:right}
+th{background:var(--hell);text-align:center}
+.result{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+.result .txt{flex:1;min-width:220px}
+.entdecken{background:var(--gelb-bg);border:1px solid var(--gelb);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.entdecken ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:10px;max-width:80ch}
+summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:.92rem}
+details p{margin-top:4px;font-size:.95rem}
+footer{color:var(--muted);font-size:.88rem}
+footer a{color:var(--accent)}
+[hidden]{display:none!important}
+
+/* Zusatz für die Analysis-Simulationen: keine automatische Großschreibung (sonst wird f zu F). */
+.smalllabel,.ctrl>label:not(.check){text-transform:none;letter-spacing:.02em;font-size:.9rem}
+canvas.plot{display:block;width:100%;height:330px;touch-action:none}
+canvas.plot.drag{cursor:grab}
+canvas.plot.small{height:240px}
+canvas.plot.tiny{height:190px}
+@media (max-width:640px){canvas.plot{height:260px}canvas.plot.small{height:200px}canvas.plot.tiny{height:170px}}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.val{background:var(--hell);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.val b{font-family:var(--f-display);font-size:1.2rem;overflow-wrap:anywhere}
+.val span{font-size:.85rem;color:var(--muted);font-weight:600}
+.state{font-family:var(--f-display);font-weight:600}
+.mono{font-family:var(--f-display);font-weight:600}
+
+canvas.scene{display:block;width:100%;height:230px}
+.say{background:var(--hell);border-radius:8px;padding:10px 12px;font-size:1rem}
+.term{font-family:var(--f-display);font-weight:600;color:var(--s1)}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Extrem- und Wendestellen · Simulation A8 · zu Modul 7 (Sachzusammenhang)</span>
+    <h1>Ableitung im Sachzusammenhang</h1>
+    <p class="lead">Lass die Zeit laufen und beobachte gleichzeitig die Situation, den Graphen der Funktion und ihre Änderungsrate. Was bedeuten Hochpunkt, Tiefpunkt und Wendepunkt in der Wirklichkeit?</p>
+  </header>
+
+  <div class="main">
+    <section class="panel" aria-label="Einstellungen">
+      <div class="ctrl"><label for="sc">Situation</label><select id="sc"></select></div>
+      <div class="ctrl"><span class="smalllabel">Modell</span><span class="term" id="term"></span><span class="hint" id="units"></span></div>
+      <div class="ctrl"><div class="ctrl-top"><label for="tR">Zeit t</label><span class="num" id="tV"></span></div><input id="tR" type="range" step="0.01"></div>
+      <div class="btnrow" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="btn" id="play">Abspielen</button><button class="btn ghost" id="zero">Von vorn</button></div>
+      <label class="check"><input type="checkbox" id="tan" checked> Tangente zeigen</label>
+      <label class="check"><input type="checkbox" id="sp"> Besondere Punkte markieren</label>
+      <div class="ctrl"><span class="smalllabel">Springe zu</span><div class="chips" id="jump"></div></div>
+    </section>
+
+    <section class="stack">
+      <div class="card">
+        <div class="headrow"><h2 id="sh">Die Situation</h2><span class="sub" id="clock"></span></div>
+        <canvas id="cs" class="scene" aria-label="Animation der Situation"></canvas>
+        <p class="say" id="say"></p>
+      </div>
+      <div class="card">
+        <div class="headrow"><h2 id="h1"></h2><span class="sub" id="s1"></span></div>
+        <canvas id="cf" class="plot small drag" aria-label="Graph der Funktion"></canvas>
+      </div>
+      <div class="card">
+        <div class="headrow"><h2 id="h2"></h2><span class="sub" id="s2"></span></div>
+        <canvas id="cd" class="plot tiny drag" aria-label="Graph der Änderungsrate"></canvas>
+      </div>
+    </section>
+  </div>
+
+  <section class="entdecken">
+    <h2>Entdecken</h2>
+    <ol>
+      <li>Becken: Wann fließt pro Stunde am meisten Wasser zu, und wie viel? Woran erkennst du diesen Zeitpunkt am Graphen von V?
+        <details><summary>Lösungshinweis</summary><p>Bei t = 4 h fließen 24 m³ pro Stunde zu (Hochpunkt von V′). Am Graphen von V ist das der Wendepunkt (4 | 64): Dort ist die Kurve am steilsten.</p></details></li>
+      <li>Becken: Warum endet der Füllvorgang bei t = 8? Wie viel Wasser ist dann im Becken?
+        <details><summary>Lösungshinweis</summary><p>V′(8) = −1,5·64 + 12·8 = 0: Es fließt nichts mehr zu. V(8) = 128 m³. Danach würde V′ negativ, das Modell passt nicht mehr.</p></details></li>
+      <li>Temperatur: Wann ist es am kältesten, wann am wärmsten? Wann steigt die Temperatur am schnellsten?
+        <details><summary>Lösungshinweis</summary><p>Tiefpunkt um 4 Uhr (≈ 3,1 °C), Hochpunkt um 16 Uhr (≈ 10,3 °C). Am schnellsten steigt sie um 10 Uhr (Wendepunkt) mit 0,9 °C pro Stunde.</p></details></li>
+      <li>Medikament: Wann ist die Konzentration am höchsten? In welchem Zeitraum wirkt das Medikament, wenn mindestens 4 mg/l nötig sind?
+        <details><summary>Lösungshinweis</summary><p>Maximum nach 2 h mit ≈ 7,36 mg/l. c(t) = 4 gilt bei t ≈ 0,52 h und t ≈ 5,09 h, also wirkt es etwa 4,6 Stunden.</p></details></li>
+      <li>Medikament: Zu welchem Zeitpunkt wird das Medikament am stärksten abgebaut? Wie zeigt sich das in den beiden Graphen?
+        <details><summary>Lösungshinweis</summary><p>Bei t = 4 h: c′(4) ≈ −1,35 mg/l pro Stunde ist der kleinste Wert von c′ (Tiefpunkt von c′). Der Graph von c hat dort einen Wendepunkt.</p></details></li>
+    </ol>
+  </section>
+
+  <footer>Gehört zu: Analysis-Paket „Extrem- und Wendestellen“ (grundlegendes Niveau), Modul 7, sowie „Differenzialrechnung“, Modul 7 (Produktregel beim Medikament). Die Seite speichert keine Daten. <a href="./" style="color:var(--accent)">Alle Simulationen</a></footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fN=n=>Math.round(n).toLocaleString("de-DE").replace(/\./g," ");
+const fD=(x,d)=>x.toFixed(d).replace(".",",");
+let C={};
+function readColors(){const cs=getComputedStyle(document.documentElement);
+  ["s1","s2","s3","s4","s5","s1-pale","s2-pale","ref","band","grid","muted","fg","surface","line","dim","accent","hell","gelb"].forEach(k=>C[k]=cs.getPropertyValue("--"+k).trim());}
+function onTheme(fn){readColors();const r=()=>{readColors();fn();};
+  const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener?mq.addEventListener("change",r):mq.addListener(r);
+  new MutationObserver(r).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  let t;window.addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(fn,80);});}
+function setupCanvas(cv){const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  ctx.font="13px "+getComputedStyle(document.body).fontFamily;return {ctx,w,h};}
+function segBind(attr,fn){const bs=document.querySelectorAll("[data-"+attr+"]");
+  bs.forEach(b=>b.addEventListener("click",()=>{bs.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));fn(b.dataset[attr]);}));}
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Binomial und Normal */
+function lnFact(n){let s=0;for(let i=2;i<=n;i++)s+=Math.log(i);return s;}
+function binomPMF(n,p){const a=new Float64Array(n+1);
+  if(p<=0){a[0]=1;return a;} if(p>=1){a[n]=1;return a;}
+  const lf=[0];for(let i=1;i<=n;i++)lf[i]=lf[i-1]+Math.log(i);
+  for(let k=0;k<=n;k++)a[k]=Math.exp(lf[n]-lf[k]-lf[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p));return a;}
+function erf(x){const t=1/(1+0.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;}
+function Phi(z){return 0.5*(1+erf(z/Math.SQRT2));}
+function invPhi(q){let lo=-10,hi=10;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<q)lo=m;else hi=m;}return (lo+hi)/2;}
+function randBinom(n,p){let k=0;for(let i=0;i<n;i++)if(Math.random()<p)k++;return k;}
+
+/* Zeichenhilfen für Funktionsgraphen (Analysis-Simulationen) */
+const fmt=(v,d=2)=>{if(!isFinite(v))return "–";const r=Math.abs(v)<0.5*Math.pow(10,-d)?0:v;return fD(r,d).replace("-","−");};
+const fmtS=(v,d=2)=>fmt(v,d).replace(/,?0+$/,"").replace(/,$/,"")||"0";   /* ohne Nullen am Ende */
+function niceStep(range,px){const raw=range/(px/55);const p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+const PIL=["","π/2","π","3π/2","2π","5π/2","3π"];
+/* Koordinatensystem zeichnen; gibt Umrechnungen zurück */
+function frame(cv,xr,yr,o={}){
+  const {ctx,w,h}=setupCanvas(cv);const L=o.L??34,R=10,T=10,B=24;
+  const X=x=>L+(x-xr[0])/(xr[1]-xr[0])*(w-L-R),Y=y=>T+(yr[1]-y)/(yr[1]-yr[0])*(h-T-B);
+  const Xi=px=>xr[0]+(px-L)/(w-L-R)*(xr[1]-xr[0]),Yi=py=>yr[1]-(py-T)/(h-T-B)*(yr[1]-yr[0]);
+  const ff=getComputedStyle(document.body).fontFamily;ctx.lineWidth=1;ctx.font="12px "+ff;
+  const sx=o.pi?Math.PI/2:(o.sx||niceStep(xr[1]-xr[0],w)),sy=o.sy||niceStep(yr[1]-yr[0],h);
+  ctx.strokeStyle=C.grid;
+  for(let gx=Math.ceil(xr[0]/sx-1e-9)*sx;gx<=xr[1]+1e-9;gx+=sx){ctx.beginPath();ctx.moveTo(X(gx),T);ctx.lineTo(X(gx),h-B);ctx.stroke();}
+  for(let gy=Math.ceil(yr[0]/sy-1e-9)*sy;gy<=yr[1]+1e-9;gy+=sy){ctx.beginPath();ctx.moveTo(L,Y(gy));ctx.lineTo(w-R,Y(gy));ctx.stroke();}
+  ctx.strokeStyle=C.fg;ctx.lineWidth=1.3;
+  const y0=Math.min(Math.max(Y(0),T),h-B),x0=Math.min(Math.max(X(0),L),w-R);
+  ctx.beginPath();ctx.moveTo(L,y0);ctx.lineTo(w-R,y0);ctx.moveTo(x0,T);ctx.lineTo(x0,h-B);ctx.stroke();
+  ctx.fillStyle=C.muted;ctx.textAlign="center";ctx.textBaseline="top";
+  const lab=v=>fD(+v.toFixed(4),Number.isInteger(+v.toFixed(4))?0:(Math.abs(v*10-Math.round(v*10))<1e-6?1:2)).replace("-","−");
+  for(let gx=Math.ceil(xr[0]/sx-1e-9)*sx;gx<=xr[1]+1e-9;gx+=sx){if(Math.abs(gx)<1e-9)continue;
+    const k=Math.round(gx/(Math.PI/2));const t=o.pi?(k>0?PIL[k]||"":k<0?"−"+(PIL[-k]||""):""):lab(gx);
+    ctx.fillText(t,X(gx),Math.min(y0+4,h-B+4));}
+  ctx.textAlign="right";ctx.textBaseline="middle";
+  for(let gy=Math.ceil(yr[0]/sy-1e-9)*sy;gy<=yr[1]+1e-9;gy+=sy){if(Math.abs(gy)<1e-9)continue;ctx.fillText(lab(gy),x0-4,Y(gy));}
+  if(o.xl||o.yl){ctx.fillStyle=C.fg;ctx.font="italic 600 13px "+ff;
+    if(o.xl){ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillText(o.xl,w-R-2,y0-3);}
+    if(o.yl){ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(o.yl,x0+5,T);}
+    ctx.font="12px "+ff;}
+  return {ctx,w,h,X,Y,Xi,Yi,L,R,T,B,xr,yr,ff,
+    clip(){ctx.save();ctx.beginPath();ctx.rect(L,T,w-L-R,h-T-B);ctx.clip();},unclip(){ctx.restore();}};
+}
+function curve(g,fn,col,lw,dash,xr){const {ctx,X,Y}=g;xr=xr||g.xr;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.beginPath();
+  const n=500,lim=(g.yr[1]-g.yr[0])*20;let pen=false;
+  for(let i=0;i<=n;i++){const x=xr[0]+(xr[1]-xr[0])*i/n,y=fn(x);
+    if(!isFinite(y)||Math.abs(y)>lim){pen=false;continue;}pen?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y));pen=true;}
+  ctx.stroke();ctx.setLineDash([]);}
+function line(g,x1,y1,x2,y2,col,lw,dash){const c=g.ctx;c.strokeStyle=col;c.lineWidth=lw||1.5;c.setLineDash(dash||[]);c.beginPath();c.moveTo(g.X(x1),g.Y(y1));c.lineTo(g.X(x2),g.Y(y2));c.stroke();c.setLineDash([]);}
+function dot(g,x,y,col,r=6,ring=true){const c=g.ctx;c.beginPath();c.arc(g.X(x),g.Y(y),r,0,2*Math.PI);c.fillStyle=col;c.fill();if(ring){c.lineWidth=2;c.strokeStyle=C.surface;c.stroke();}}
+function label(g,txt,x,y,col,dx=6,dy=-6,align="left",base="bottom"){const c=g.ctx;c.fillStyle=col;c.font="600 13px "+g.ff;c.textAlign=align;c.textBaseline=base;c.fillText(txt,g.X(x)+dx,g.Y(y)+dy);}
+/* numerische Hilfen */
+const dnum=(f,x,h=1e-4)=>(f(x+h)-f(x-h))/(2*h);
+const d2num=(f,x,h=1e-3)=>(f(x+h)-2*f(x)+f(x-h))/(h*h);
+function roots(fn,a,b,n=2000){const r=[];let px=a,py=fn(a);
+  for(let i=1;i<=n;i++){const x=a+(b-a)*i/n,y=fn(x);
+    if(py===0)r.push(px);else if(py*y<0){let lo=px,hi=x,fl=py;for(let k=0;k<60;k++){const m=(lo+hi)/2,fm=fn(m);if(fl*fm<=0)hi=m;else{lo=m;fl=fm;}}r.push((lo+hi)/2);}
+    px=x;py=y;}
+  return r.filter((v,i,arr)=>i===0||Math.abs(v-arr[i-1])>1e-6);}
+/* Ziehen auf einer Zeichenfläche: cb(x,y) in Koordinaten */
+function draggable(cv,getG,cb,down){let on=false;
+  const pos=e=>{const r=cv.getBoundingClientRect(),g=getG();return [g.Xi(e.clientX-r.left),g.Yi(e.clientY-r.top)];};
+  cv.addEventListener("pointerdown",e=>{if(down&&down(...pos(e))===false)return;on=true;cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";cb(...pos(e));});
+  cv.addEventListener("pointermove",e=>{if(on)cb(...pos(e));});
+  const up=()=>{on=false;cv.style.cursor="";};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);}
+
+(function(){
+const ex=Math.exp;
+const S=[
+ {name:"Ein Becken wird befüllt",fn:"V",term:"V(t) = −0,5t³ + 6t²",units:"t in Stunden, V in m³",
+  f:t=>-0.5*t**3+6*t*t,d:t=>-1.5*t*t+12*t,tr:[0,8],yr:[-10,140],dr:[-3,28],
+  h1:"Wassermenge V(t) in m³",h2:"Zuflussrate V′(t) in m³ pro Stunde",u:"m³",ur:"m³/h",
+  pts:[["WP: stärkster Zufluss",4],["voll: Becken voll",8]],
+  say:(t,v,m)=>"Nach "+fmtS(t,1)+" h sind "+fmt(v,1)+" m³ im Becken. Gerade fließen "+fmt(m,1)+" m³ pro Stunde zu."},
+ {name:"Temperatur im Tagesverlauf",fn:"T",term:"T(t) = −1/120·t³ + 0,25t² − 1,6t + 6",units:"t in Stunden nach Mitternacht, T in °C",
+  f:t=>-(t**3)/120+0.25*t*t-1.6*t+6,d:t=>-(t*t)/40+0.5*t-1.6,tr:[0,20],yr:[-1,13],dr:[-2,1.5],
+  h1:"Temperatur T(t) in °C",h2:"Änderungsrate T′(t) in °C pro Stunde",u:"°C",ur:"°C/h",
+  pts:[["TP: am kältesten",4],["WP: schnellster Anstieg",10],["HP: am wärmsten",16]],clock:true,
+  say:(t,v,m)=>"Um "+uhr(t)+" Uhr ist es "+fmt(v,1)+" °C warm. Die Temperatur "+(Math.abs(m)<0.02?"ändert sich gerade nicht":m>0?"steigt gerade um "+fmt(m,2)+" °C pro Stunde":"sinkt gerade um "+fmt(-m,2)+" °C pro Stunde")+"."},
+ {name:"Medikament im Blut",fn:"c",term:"c(t) = 10t · e^(−0,5t)",units:"t in Stunden nach der Einnahme, c in mg pro Liter",
+  f:t=>10*t*ex(-0.5*t),d:t=>10*ex(-0.5*t)*(1-0.5*t),tr:[0,12],yr:[-0.5,8.5],dr:[-2,11],
+  h1:"Konzentration c(t) in mg/l",h2:"Änderungsrate c′(t) in mg/l pro Stunde",u:"mg/l",ur:"mg/l pro h",
+  pts:[["HP: höchste Konzentration",2],["WP: stärkster Abbau",4]],lim:4,
+  say:(t,v,m)=>"Nach "+fmtS(t,1)+" h: "+fmt(v,2)+" mg/l im Blut, "+(v>=4?"das Medikament wirkt (ab 4 mg/l)":"unter der Wirkschwelle von 4 mg/l")+". Die Konzentration "+(Math.abs(m)<0.02?"ist gerade am höchsten":m>0?"steigt um "+fmt(m,2)+" mg/l pro Stunde":"sinkt um "+fmt(-m,2)+" mg/l pro Stunde")+"."}
+];
+function uhr(t){let h=Math.floor(t),mi=Math.round((t-h)*60);if(mi===60){h++;mi=0;}return h+":"+String(mi).padStart(2,"0");}
+const st={si:0,t:0};let raf=0,G1=null,G2=null;
+const sel=$("sc");S.forEach((o,i)=>{const op=document.createElement("option");op.value=i;op.textContent=o.name;sel.appendChild(op);});
+const cur=()=>S[st.si];
+function scene(){const o=cur(),{ctx:c,w,h}=setupCanvas($("cs")),t=st.t,v=o.f(t),m=o.d(t),ff=getComputedStyle(document.body).fontFamily;
+  c.font="600 13px "+ff;
+  if(st.si===0){ // Becken
+    const bw=Math.min(w*0.5,340),bx=(w-bw)/2,by=40,bh=h-60,fill=v/128;
+    const rate=Math.max(0,m)/24;
+    c.fillStyle=C.s1;c.globalAlpha=.85;c.fillRect(bx-70,18,80,14);c.globalAlpha=1;          // Rohr
+    if(rate>0.01){c.fillStyle=C.s1;c.globalAlpha=.55;c.fillRect(bx+2,32,4+rate*16,by+bh-32-bh*fill);c.globalAlpha=1;}
+    c.fillStyle=C.s1;c.globalAlpha=.35;c.fillRect(bx,by+bh*(1-fill),bw,bh*fill);c.globalAlpha=1;
+    c.strokeStyle=C.fg;c.lineWidth=3;c.beginPath();c.moveTo(bx,by);c.lineTo(bx,by+bh);c.lineTo(bx+bw,by+bh);c.lineTo(bx+bw,by);c.stroke();
+    c.fillStyle=C.fg;c.textAlign="center";c.textBaseline="middle";c.font="700 18px "+ff;c.fillText(fmt(v,1)+" m³",bx+bw/2,by+bh*(1-fill/2)+(fill<0.15?-30:0));
+    c.font="600 13px "+ff;c.textAlign="left";c.fillStyle=C.muted;c.fillText("Zufluss: "+fmt(Math.max(0,m),1)+" m³/h",bx+bw+12,by+10);c.fillText("Fassungsvermögen 128 m³",bx+bw+12,by+30);
+  } else if(st.si===1){ // Temperatur: Himmel, Sonne, Thermometer
+    const day=Math.max(0,Math.sin(Math.PI*(t-6)/14));
+    c.fillStyle=C.s1;c.globalAlpha=0.08+0.25*day;c.fillRect(0,0,w,h);c.globalAlpha=1;
+    const cx=w*0.42,R=Math.min(w*0.32,h*0.75),ang=Math.PI*(1-(t-6)/14);
+    if(t>6&&t<20){c.fillStyle=C.gelb;c.beginPath();c.arc(cx+R*Math.cos(ang),h-20-R*0.8*Math.sin(ang),18,0,2*Math.PI);c.fill();}
+    else{c.fillStyle=C.muted;c.beginPath();c.arc(w*0.2,50,14,0,2*Math.PI);c.fill();c.fillStyle=C.surface;c.globalAlpha=.9;c.beginPath();c.arc(w*0.2+7,45,13,0,2*Math.PI);c.fill();c.globalAlpha=1;}
+    c.strokeStyle=C.fg;c.lineWidth=1.5;c.beginPath();c.moveTo(0,h-20);c.lineTo(w,h-20);c.stroke();
+    const tx=w-70,top=20,bot=h-50,lo=-1,hi=13,Y=T=>bot-(T-lo)/(hi-lo)*(bot-top);
+    c.fillStyle=C.surface;c.strokeStyle=C.fg;c.lineWidth=2;c.beginPath();c.roundRect(tx-9,top-6,18,bot-top+12,9);c.fill();c.stroke();
+    c.beginPath();c.arc(tx,bot+16,16,0,2*Math.PI);c.fillStyle=C.s2;c.fill();c.stroke();
+    c.fillStyle=C.s2;c.fillRect(tx-5,Y(v),10,bot+6-Y(v));
+    c.fillStyle=C.muted;c.font="12px "+ff;c.textAlign="right";c.textBaseline="middle";for(let T=0;T<=12;T+=4){c.fillText(T+" °C",tx-14,Y(T));}
+    c.fillStyle=C.fg;c.font="700 18px "+ff;c.textAlign="left";c.textBaseline="top";c.fillText(uhr(t)+" Uhr",14,14);c.fillText(fmt(v,1)+" °C",14,38);
+  } else { // Medikament
+    const vx=w/2-60,vw=120,vy=24,vh=h-50,lv=Math.min(1,v/8);
+    c.fillStyle=C.s2;c.globalAlpha=0.08+0.7*lv;c.beginPath();c.roundRect(vx,vy,vw,vh,16);c.fill();c.globalAlpha=1;
+    c.strokeStyle=C.fg;c.lineWidth=2.5;c.beginPath();c.roundRect(vx,vy,vw,vh,16);c.stroke();
+    c.fillStyle=C.fg;c.font="700 18px "+ff;c.textAlign="center";c.textBaseline="middle";c.fillText(fmt(v,2),vx+vw/2,vy+vh/2-10);c.font="600 13px "+ff;c.fillText("mg/l",vx+vw/2,vy+vh/2+12);
+    const ok=v>=4;c.textAlign="left";c.fillStyle=ok?C.s3:C.muted;c.font="700 15px "+ff;c.fillText(ok?"wirkt":"wirkt nicht",vx+vw+20,vy+vh/2-10);
+    c.font="13px "+ff;c.fillStyle=C.muted;c.fillText("Wirkschwelle 4 mg/l",vx+vw+20,vy+vh/2+12);
+    c.textAlign="right";c.fillStyle=C.fg;c.font="700 18px "+ff;c.fillText(fmtS(t,1)+" h",vx-20,vy+vh/2);
+  }
+}
+function draw(){
+  const o=cur(),t=st.t,v=o.f(t),m=o.d(t),sp=$("sp").checked;
+  scene();
+  G1=frame($("cf"),o.tr,o.yr,{xl:"t",yl:o.fn});const g=G1;g.clip();
+  if(o.lim){line(g,o.tr[0],o.lim,o.tr[1],o.lim,C.s3,1.5,[6,4]);g.ctx.globalAlpha=.10;g.ctx.fillStyle=C.s3;g.ctx.fillRect(g.L,g.Y(o.yr[1]),g.w-g.L-g.R,g.Y(o.lim)-g.Y(o.yr[1]));g.ctx.globalAlpha=1;}
+  curve(g,o.f,C.s1,2.8);
+  if($("tan").checked){const L=(o.tr[1]-o.tr[0])*0.12;line(g,t-L,v-m*L,t+L,v+m*L,C.s2,2);}
+  g.unclip();
+  if(sp)o.pts.forEach(([n,p])=>{dot(g,p,o.f(p),C.s4,5);label(g,n.split(":")[0],p,o.f(p),C.s4,0,-9,"center");});
+  dot(g,t,v,C.s1,7);
+  G2=frame($("cd"),o.tr,o.dr,{xl:"t",yl:o.fn+"′"});const h=G2;h.clip();
+  const c=h.ctx;c.globalAlpha=.18;[[C.s3,x=>Math.max(x,0)],[C.s2,x=>Math.min(x,0)]].forEach(([col,cl])=>{c.fillStyle=col;c.beginPath();c.moveTo(h.X(o.tr[0]),h.Y(0));
+    for(let i=0;i<=300;i++){const a=o.tr[0]+(o.tr[1]-o.tr[0])*i/300;c.lineTo(h.X(a),h.Y(cl(o.d(a))));}c.lineTo(h.X(o.tr[1]),h.Y(0));c.closePath();c.fill();});c.globalAlpha=1;
+  curve(h,o.d,C.s2,2.4);line(h,t,o.dr[0],t,o.dr[1],C.muted,1,[3,4]);h.unclip();
+  if(sp)o.pts.forEach(([,p])=>dot(h,p,o.d(p),C.s4,5));
+  dot(h,t,m,C.s2,6);
+  $("tV").textContent=o.clock?uhr(t)+" Uhr":fmtS(t,2)+" h";
+  $("s1").textContent=o.fn+"("+fmtS(t,2)+") = "+fmt(v,2)+" "+o.u;$("s2").textContent=o.fn+"′("+fmtS(t,2)+") = "+fmt(m,2)+" "+o.ur;
+  $("say").textContent=o.say(t,v,m);$("clock").textContent="";
+}
+function setT(t){const o=cur();st.t=Math.max(o.tr[0],Math.min(o.tr[1],t));$("tR").value=st.t;draw();}
+function stop(){cancelAnimationFrame(raf);raf=0;$("play").textContent="Abspielen";}
+function setS(i){stop();st.si=i;const o=cur();$("term").textContent=o.term;$("units").textContent=o.units;
+  $("h1").textContent=o.h1;$("h2").textContent=o.h2;const r=$("tR");r.min=o.tr[0];r.max=o.tr[1];
+  $("jump").innerHTML=o.pts.map(([n,p],k)=>'<button class="chip" data-j="'+p+'">'+n+'</button>').join("");
+  $("jump").querySelectorAll("[data-j]").forEach(b=>b.addEventListener("click",()=>{stop();$("sp").checked=true;setT(+b.dataset.j);}));
+  setT(o.tr[0]);}
+$("play").addEventListener("click",()=>{if(raf){stop();return;}const o=cur();if(st.t>=o.tr[1]-1e-9)st.t=o.tr[0];
+  if(REDUCE){setT(o.tr[1]);return;}$("play").textContent="Anhalten";let lt=performance.now();
+  const step=n=>{const dt=Math.min(0.05,(n-lt)/1000);lt=n;const nt=st.t+(o.tr[1]-o.tr[0])*dt/10;if(nt>=o.tr[1]){setT(o.tr[1]);stop();return;}setT(nt);raf=requestAnimationFrame(step);};
+  raf=requestAnimationFrame(step);});
+$("zero").addEventListener("click",()=>{stop();setT(cur().tr[0]);});
+$("tR").addEventListener("input",e=>{stop();setT(+e.target.value);});
+sel.addEventListener("change",e=>setS(+e.target.value));
+["tan","sp"].forEach(id=>$(id).addEventListener("change",draw));
+draggable($("cf"),()=>G1,x=>{stop();setT(x);});draggable($("cd"),()=>G2,x=>{stop();setT(x);});
+onTheme(draw);setS(0);
+})();
+</script>
+</html>
