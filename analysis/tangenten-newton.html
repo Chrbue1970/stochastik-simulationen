@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>Tangenten-Labor und Newton-Verfahren</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+  --bg:#F4F7FB; --surface:#FFFFFF; --hell:#EAF1FA; --fg:#18212E; --muted:#596476; --line:#D6DFEA; --grid:#E6ECF3;
+  --accent:#1F5FA8; --accent-fg:#FFFFFF;
+  --s1:#1F5FA8; --s2:#C0392B; --s3:#2E8B57; --s4:#E07B18; --s5:#7B4BB7;
+  --s1-pale:#C6D6EC; --s2-pale:#F0C6C0;
+  --ref:#18212E; --band:rgba(242,194,48,.30); --dim:#E3E8EF;
+  --gelb:#F2C230; --gelb-bg:#FDF4D6;
+  --f-display:"Lexend","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F141B; --surface:#171F2A; --hell:#1C2836; --fg:#E5EBF2; --muted:#9BA7B8; --line:#2B3747; --grid:#222C39;
+  --accent:#6EA6EA; --accent-fg:#0F141B;
+  --s1:#6EA6EA; --s2:#E8624F; --s3:#4FB582; --s4:#F0A04B; --s5:#B08AE6;
+  --s1-pale:#253A55; --s2-pale:#5C2C27;
+  --ref:#E5EBF2; --band:rgba(233,192,74,.22); --dim:#1F2833;
+  --gelb:#E9C04A; --gelb-bg:#2E2814; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F141B; --surface:#171F2A; --hell:#1C2836; --fg:#E5EBF2; --muted:#9BA7B8; --line:#2B3747; --grid:#222C39;
+  --accent:#6EA6EA; --accent-fg:#0F141B;
+  --s1:#6EA6EA; --s2:#E8624F; --s3:#4FB582; --s4:#F0A04B; --s5:#B08AE6;
+  --s1-pale:#253A55; --s2-pale:#5C2C27;
+  --ref:#E5EBF2; --band:rgba(233,192,74,.22); --dim:#1F2833;
+  --gelb:#E9C04A; --gelb-bg:#2E2814; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;
+  font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:700}
+h2{font-size:1.15rem;font-weight:600}
+p{margin:0}
+.ol{text-decoration:overline;text-decoration-thickness:1.5px}
+header{display:flex;flex-direction:column;gap:8px;border-bottom:3px solid var(--accent);padding-bottom:16px}
+.eyebrow{font-family:var(--f-display);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.eyebrow a{color:inherit}
+.lead{color:var(--muted);max-width:68ch}
+.main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel,.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{gap:10px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:820px){.row2{grid-template-columns:minmax(0,1fr)}}
+.headrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sub,.hint{color:var(--muted);font-size:.9rem}
+.ctrl{display:flex;flex-direction:column;gap:6px}
+.ctrl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctrl-top label{font-weight:600}
+.smalllabel,.ctrl>label:not(.check){font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.num{display:flex;align-items:center;gap:4px;font-weight:700}
+.num input{width:4.8em;font:inherit;font-weight:700;text-align:right;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:9px 14px;font-weight:700}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btnrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.btnrow .btn{padding:8px 4px}
+.chip{border:1px solid var(--line);background:var(--hell);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:.9rem}
+.chip:hover{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--surface);color:var(--fg);padding:7px 6px;font-size:.9rem;line-height:1.25}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);font-weight:700}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.95rem}
+.check input{accent-color:var(--accent);margin-top:4px}
+.bignum{font-family:var(--f-display);font-size:2.4rem;font-weight:700;line-height:1;color:var(--accent)}
+canvas.chart{display:block;width:100%;height:280px}
+@media (max-width:640px){canvas.chart{height:230px}}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--muted)}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:18px;height:10px;border-radius:2px}
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:right}
+th{background:var(--hell);text-align:center}
+.result{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+.result .txt{flex:1;min-width:220px}
+.entdecken{background:var(--gelb-bg);border:1px solid var(--gelb);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.entdecken ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:10px;max-width:80ch}
+summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:.92rem}
+details p{margin-top:4px;font-size:.95rem}
+footer{color:var(--muted);font-size:.88rem}
+footer a{color:var(--accent)}
+[hidden]{display:none!important}
+
+/* Zusatz für die Analysis-Simulationen: keine automatische Großschreibung (sonst wird f zu F). */
+.smalllabel,.ctrl>label:not(.check){text-transform:none;letter-spacing:.02em;font-size:.9rem}
+canvas.plot{display:block;width:100%;height:330px;touch-action:none}
+canvas.plot.drag{cursor:grab}
+canvas.plot.small{height:240px}
+canvas.plot.tiny{height:190px}
+@media (max-width:640px){canvas.plot{height:260px}canvas.plot.small{height:200px}canvas.plot.tiny{height:170px}}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.val{background:var(--hell);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.val b{font-family:var(--f-display);font-size:1.2rem;overflow-wrap:anywhere}
+.val span{font-size:.85rem;color:var(--muted);font-weight:600}
+.state{font-family:var(--f-display);font-weight:600}
+.mono{font-family:var(--f-display);font-weight:600}
+
+.eq{font-family:var(--f-display);font-weight:600;font-size:1.1rem;color:var(--s2);overflow-wrap:anywhere}
+#tab td:first-child{text-align:center}
+#tab tr:last-child td{font-weight:700}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Differenzialrechnung · Simulation A4 · zu Modul 5 (Tangenten) und Exkursion Newton-Verfahren</span>
+    <h1>Tangenten-Labor und Newton-Verfahren</h1>
+    <p class="lead">Verschiebe den Berührpunkt und lies die Tangentengleichung ab. Im Newton-Modus wird die Nullstelle der Tangente zum nächsten Startwert. So kommt man mit wenigen Schritten einer Nullstelle von f sehr nahe.</p>
+  </header>
+
+  <div class="main">
+    <section class="panel" aria-label="Einstellungen">
+      <div class="seg" role="group" aria-label="Modus"><button data-m="tan" aria-pressed="true">Tangente</button><button data-m="newton" aria-pressed="false">Newton-Verfahren</button></div>
+      <div class="ctrl"><label for="fn">Funktion f</label><select id="fn"></select></div>
+      <div class="ctrl"><div class="ctrl-top"><label for="xR" id="xL">Berührstelle x₀</label><span class="num" id="xV">1</span></div>
+        <input id="xR" type="range" min="-3" max="3" step="0.05" value="1"><span class="hint">oder den Punkt im Bild ziehen</span></div>
+      <div id="nBox" class="ctrl" hidden>
+        <div class="btnrow" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="btn" id="step">Nächster Schritt</button><button class="btn ghost" id="reset">Neu starten</button></div>
+        <span class="hint">Newton: xₙ₊₁ = xₙ − f(xₙ) / f′(xₙ)</span>
+      </div>
+      <div class="ctrl"><span class="smalllabel">Tangente in P</span><span class="eq" id="eq1"></span><span class="eq" id="eq2" style="color:var(--muted);font-size:.95rem"></span></div>
+    </section>
+
+    <section class="stack">
+      <div class="card">
+        <div class="headrow"><h2 id="h2">Graph von f mit Tangente</h2><span class="sub" id="sub"></span></div>
+        <canvas id="cv" class="plot drag" aria-label="Graph von f mit Tangente"></canvas>
+        <div class="vals" id="tv">
+          <div class="val"><span>Berührpunkt P</span><b id="v1">–</b></div>
+          <div class="val"><span>Steigung m = f′(x₀)</span><b id="v2" style="color:var(--s2)">–</b></div>
+          <div class="val"><span>Schnitt mit der y-Achse</span><b id="v3">–</b></div>
+          <div class="val"><span>Nullstelle der Tangente</span><b id="v4">–</b></div>
+        </div>
+        <div class="tscroll" id="nv" hidden><table id="tab"></table></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="entdecken">
+    <h2>Entdecken</h2>
+    <ol>
+      <li>Wähle f(x) = 0,5x² und x₀ = 2. Lies die Tangentengleichung ab und bestätige sie mit t(x) = f′(x₀)·(x − x₀) + f(x₀).
+        <details><summary>Lösungshinweis</summary><p>f(2) = 2, f′(2) = 2. t(x) = 2(x − 2) + 2 = 2x − 2.</p></details></li>
+      <li>Bleib bei f(x) = 0,5x². Wo schneidet die Tangente die x-Achse, wenn x₀ = 2, 4 oder −2 ist? Welche Regel erkennst du?
+        <details><summary>Lösungshinweis</summary><p>Bei 1, 2 bzw. −1. Die Nullstelle der Tangente liegt immer bei x₀/2, genau in der Mitte zwischen 0 und x₀.</p></details></li>
+      <li>Wechsle in den Newton-Modus, wähle f(x) = x² − 2 und den Startwert 1. Wie viele Schritte brauchst du, bis sich die ersten sechs Nachkommastellen nicht mehr ändern? Welche Zahl wird angenähert?
+        <details><summary>Lösungshinweis</summary><p>Nach 4 Schritten: 1,414214. Angenähert wird √2, die positive Nullstelle von x² − 2.</p></details></li>
+      <li>Wähle f(x) = x³ − 2x − 5 (an diesem Beispiel hat Newton sein Verfahren selbst vorgeführt). Starte bei 2. Welche Nullstelle findest du?
+        <details><summary>Lösungshinweis</summary><p>x ≈ 2,094551. Schon nach zwei Schritten stimmen drei Nachkommastellen.</p></details></li>
+      <li>Bleib bei x³ − 2x − 5 und starte bei x₀ = 0,8. Was passiert? Warum ist ein Startwert in der Nähe einer waagerechten Tangente ungünstig?
+        <details><summary>Lösungshinweis</summary><p>Bei x ≈ 0,82 ist f′(x) = 0. Die Tangente ist fast waagerecht und schneidet die x-Achse sehr weit entfernt. Die Näherungen springen weit weg und brauchen viele Schritte.</p></details></li>
+      <li>Knobelaufgabe: Wähle f(x) = eˣ − 3. Welche Zahl berechnet das Newton-Verfahren hier? Prüfe mit dem Taschenrechner.
+        <details><summary>Lösungshinweis</summary><p>Die Lösung von eˣ = 3, also x = ln 3 ≈ 1,098612.</p></details></li>
+    </ol>
+  </section>
+
+  <footer>Gehört zu: Analysis-Paket „Differenzialrechnung“ (grundlegendes Niveau), Modul 5 (Tangenten, Aufgabe zum Newton-Verfahren). Die Seite speichert keine Daten. <a href="./" style="color:var(--accent)">Alle Simulationen</a></footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fN=n=>Math.round(n).toLocaleString("de-DE").replace(/\./g," ");
+const fD=(x,d)=>x.toFixed(d).replace(".",",");
+let C={};
+function readColors(){const cs=getComputedStyle(document.documentElement);
+  ["s1","s2","s3","s4","s5","s1-pale","s2-pale","ref","band","grid","muted","fg","surface","line","dim","accent","hell","gelb"].forEach(k=>C[k]=cs.getPropertyValue("--"+k).trim());}
+function onTheme(fn){readColors();const r=()=>{readColors();fn();};
+  const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener?mq.addEventListener("change",r):mq.addListener(r);
+  new MutationObserver(r).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  let t;window.addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(fn,80);});}
+function setupCanvas(cv){const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  ctx.font="13px "+getComputedStyle(document.body).fontFamily;return {ctx,w,h};}
+function segBind(attr,fn){const bs=document.querySelectorAll("[data-"+attr+"]");
+  bs.forEach(b=>b.addEventListener("click",()=>{bs.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));fn(b.dataset[attr]);}));}
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Binomial und Normal */
+function lnFact(n){let s=0;for(let i=2;i<=n;i++)s+=Math.log(i);return s;}
+function binomPMF(n,p){const a=new Float64Array(n+1);
+  if(p<=0){a[0]=1;return a;} if(p>=1){a[n]=1;return a;}
+  const lf=[0];for(let i=1;i<=n;i++)lf[i]=lf[i-1]+Math.log(i);
+  for(let k=0;k<=n;k++)a[k]=Math.exp(lf[n]-lf[k]-lf[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p));return a;}
+function erf(x){const t=1/(1+0.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;}
+function Phi(z){return 0.5*(1+erf(z/Math.SQRT2));}
+function invPhi(q){let lo=-10,hi=10;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<q)lo=m;else hi=m;}return (lo+hi)/2;}
+function randBinom(n,p){let k=0;for(let i=0;i<n;i++)if(Math.random()<p)k++;return k;}
+
+/* Zeichenhilfen für Funktionsgraphen (Analysis-Simulationen) */
+const fmt=(v,d=2)=>{if(!isFinite(v))return "–";const r=Math.abs(v)<0.5*Math.pow(10,-d)?0:v;return fD(r,d).replace("-","−");};
+const fmtS=(v,d=2)=>fmt(v,d).replace(/,?0+$/,"").replace(/,$/,"")||"0";   /* ohne Nullen am Ende */
+function niceStep(range,px){const raw=range/(px/55);const p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+const PIL=["","π/2","π","3π/2","2π","5π/2","3π"];
+/* Koordinatensystem zeichnen; gibt Umrechnungen zurück */
+function frame(cv,xr,yr,o={}){
+  const {ctx,w,h}=setupCanvas(cv);const L=o.L??34,R=10,T=10,B=24;
+  const X=x=>L+(x-xr[0])/(xr[1]-xr[0])*(w-L-R),Y=y=>T+(yr[1]-y)/(yr[1]-yr[0])*(h-T-B);
+  const Xi=px=>xr[0]+(px-L)/(w-L-R)*(xr[1]-xr[0]),Yi=py=>yr[1]-(py-T)/(h-T-B)*(yr[1]-yr[0]);
+  const ff=getComputedStyle(document.body).fontFamily;ctx.lineWidth=1;ctx.font="12px "+ff;
+  const sx=o.pi?Math.PI/2:(o.sx||niceStep(xr[1]-xr[0],w)),sy=o.sy||niceStep(yr[1]-yr[0],h);
+  ctx.strokeStyle=C.grid;
+  for(let gx=Math.ceil(xr[0]/sx-1e-9)*sx;gx<=xr[1]+1e-9;gx+=sx){ctx.beginPath();ctx.moveTo(X(gx),T);ctx.lineTo(X(gx),h-B);ctx.stroke();}
+  for(let gy=Math.ceil(yr[0]/sy-1e-9)*sy;gy<=yr[1]+1e-9;gy+=sy){ctx.beginPath();ctx.moveTo(L,Y(gy));ctx.lineTo(w-R,Y(gy));ctx.stroke();}
+  ctx.strokeStyle=C.fg;ctx.lineWidth=1.3;
+  const y0=Math.min(Math.max(Y(0),T),h-B),x0=Math.min(Math.max(X(0),L),w-R);
+  ctx.beginPath();ctx.moveTo(L,y0);ctx.lineTo(w-R,y0);ctx.moveTo(x0,T);ctx.lineTo(x0,h-B);ctx.stroke();
+  ctx.fillStyle=C.muted;ctx.textAlign="center";ctx.textBaseline="top";
+  const lab=v=>fD(+v.toFixed(4),Number.isInteger(+v.toFixed(4))?0:(Math.abs(v*10-Math.round(v*10))<1e-6?1:2)).replace("-","−");
+  for(let gx=Math.ceil(xr[0]/sx-1e-9)*sx;gx<=xr[1]+1e-9;gx+=sx){if(Math.abs(gx)<1e-9)continue;
+    const k=Math.round(gx/(Math.PI/2));const t=o.pi?(k>0?PIL[k]||"":k<0?"−"+(PIL[-k]||""):""):lab(gx);
+    ctx.fillText(t,X(gx),Math.min(y0+4,h-B+4));}
+  ctx.textAlign="right";ctx.textBaseline="middle";
+  for(let gy=Math.ceil(yr[0]/sy-1e-9)*sy;gy<=yr[1]+1e-9;gy+=sy){if(Math.abs(gy)<1e-9)continue;ctx.fillText(lab(gy),x0-4,Y(gy));}
+  if(o.xl||o.yl){ctx.fillStyle=C.fg;ctx.font="italic 600 13px "+ff;
+    if(o.xl){ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillText(o.xl,w-R-2,y0-3);}
+    if(o.yl){ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(o.yl,x0+5,T);}
+    ctx.font="12px "+ff;}
+  return {ctx,w,h,X,Y,Xi,Yi,L,R,T,B,xr,yr,ff,
+    clip(){ctx.save();ctx.beginPath();ctx.rect(L,T,w-L-R,h-T-B);ctx.clip();},unclip(){ctx.restore();}};
+}
+function curve(g,fn,col,lw,dash,xr){const {ctx,X,Y}=g;xr=xr||g.xr;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.beginPath();
+  const n=500,lim=(g.yr[1]-g.yr[0])*20;let pen=false;
+  for(let i=0;i<=n;i++){const x=xr[0]+(xr[1]-xr[0])*i/n,y=fn(x);
+    if(!isFinite(y)||Math.abs(y)>lim){pen=false;continue;}pen?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y));pen=true;}
+  ctx.stroke();ctx.setLineDash([]);}
+function line(g,x1,y1,x2,y2,col,lw,dash){const c=g.ctx;c.strokeStyle=col;c.lineWidth=lw||1.5;c.setLineDash(dash||[]);c.beginPath();c.moveTo(g.X(x1),g.Y(y1));c.lineTo(g.X(x2),g.Y(y2));c.stroke();c.setLineDash([]);}
+function dot(g,x,y,col,r=6,ring=true){const c=g.ctx;c.beginPath();c.arc(g.X(x),g.Y(y),r,0,2*Math.PI);c.fillStyle=col;c.fill();if(ring){c.lineWidth=2;c.strokeStyle=C.surface;c.stroke();}}
+function label(g,txt,x,y,col,dx=6,dy=-6,align="left",base="bottom"){const c=g.ctx;c.fillStyle=col;c.font="600 13px "+g.ff;c.textAlign=align;c.textBaseline=base;c.fillText(txt,g.X(x)+dx,g.Y(y)+dy);}
+/* numerische Hilfen */
+const dnum=(f,x,h=1e-4)=>(f(x+h)-f(x-h))/(2*h);
+const d2num=(f,x,h=1e-3)=>(f(x+h)-2*f(x)+f(x-h))/(h*h);
+function roots(fn,a,b,n=2000){const r=[];let px=a,py=fn(a);
+  for(let i=1;i<=n;i++){const x=a+(b-a)*i/n,y=fn(x);
+    if(py===0)r.push(px);else if(py*y<0){let lo=px,hi=x,fl=py;for(let k=0;k<60;k++){const m=(lo+hi)/2,fm=fn(m);if(fl*fm<=0)hi=m;else{lo=m;fl=fm;}}r.push((lo+hi)/2);}
+    px=x;py=y;}
+  return r.filter((v,i,arr)=>i===0||Math.abs(v-arr[i-1])>1e-6);}
+/* Ziehen auf einer Zeichenfläche: cb(x,y) in Koordinaten */
+function draggable(cv,getG,cb,down){let on=false;
+  const pos=e=>{const r=cv.getBoundingClientRect(),g=getG();return [g.Xi(e.clientX-r.left),g.Yi(e.clientY-r.top)];};
+  cv.addEventListener("pointerdown",e=>{if(down&&down(...pos(e))===false)return;on=true;cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";cb(...pos(e));});
+  cv.addEventListener("pointermove",e=>{if(on)cb(...pos(e));});
+  const up=()=>{on=false;cv.style.cursor="";};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);}
+
+(function(){
+const F=[
+ {name:"f(x) = 0,5x²",f:x=>0.5*x*x,d:x=>x,xr:[-4.5,4.5],yr:[-3,8],x0:2},
+ {name:"f(x) = x² − 2",f:x=>x*x-2,d:x=>2*x,xr:[-3,3.5],yr:[-3,8],x0:1},
+ {name:"f(x) = x³ − 2x − 5",f:x=>x**3-2*x-5,d:x=>3*x*x-2,xr:[-3,4],yr:[-12,12],x0:2},
+ {name:"f(x) = eˣ − 3",f:x=>Math.exp(x)-3,d:Math.exp,xr:[-3,3],yr:[-4,8],x0:2},
+ {name:"f(x) = −⅓x³ + 2x",f:x=>-(x**3)/3+2*x,d:x=>-x*x+2,xr:[-4,4],yr:[-5,5],x0:1}
+];
+const st={fi:0,mode:"tan",x:2,it:[]};
+const sel=$("fn");F.forEach((o,i)=>{const op=document.createElement("option");op.value=i;op.textContent=o.name;sel.appendChild(op);});
+const cur=()=>F[st.fi];let g=null;
+const sgn=(v,d=2)=>(v<0?" − ":" + ")+fmtS(Math.abs(v),d);
+function tanEq(x){const o=cur(),y=o.f(x),m=o.d(x),b=y-m*x;
+  const ms=Math.abs(m)<0.005?"":fmtS(m,2)+"x";return "t(x) = "+(ms?ms+(Math.abs(b)<0.005?"":sgn(b)):fmtS(b,2));}
+function draw(){
+  const o=cur();g=frame($("cv"),o.xr,o.yr,{xl:"x",yl:"y"});const c=g.ctx;
+  g.clip();curve(g,o.f,C.s1,2.6);
+  if(st.mode==="tan"){const x=st.x,y=o.f(x),m=o.d(x);curve(g,t=>y+m*(t-x),C.s2,2);
+    if(Math.abs(m)>1e-3){const n=x-y/m;dot(g,n,0,C.s2,5,false);}dot(g,0,y-m*x,C.s2,5,false);
+    g.unclip();dot(g,x,y,C.s2,7);label(g,"P",x,y,C.s2,8,-8);
+  } else {
+    st.it.forEach((x,i)=>{const y=o.f(x),m=o.d(x);
+      if(i<st.it.length-1){const n=st.it[i+1];c.globalAlpha=i===st.it.length-2?1:0.45;
+        line(g,x,y,n,0,C.s2,2);line(g,x,0,x,y,C.muted,1.2,[3,4]);c.globalAlpha=1;}
+      else line(g,x,0,x,y,C.muted,1.2,[3,4]);});
+    g.unclip();
+    st.it.forEach((x,i)=>{dot(g,x,0,i===0?C.s4:C.s2,4.5,false);dot(g,x,o.f(x),i===st.it.length-1?C.s2:C.s4,i===st.it.length-1?7:5);});
+    const L=st.it.length-1;label(g,"x"+["₀","₁","₂","₃","₄","₅","₆","₇","₈","₉"][Math.min(L,9)],st.it[L],0,C.s2,0,8,"center","top");
+  }
+  const x=st.mode==="tan"?st.x:st.it[st.it.length-1],y=o.f(x),m=o.d(x);
+  $("xV").textContent=fmtS(st.mode==="tan"?st.x:st.it[0],2);
+  $("eq1").textContent=tanEq(x);
+  $("eq2").textContent="t(x) = "+fmtS(m,2)+"·(x"+sgn(-x)+")"+sgn(y);
+  $("v1").textContent="("+fmtS(x,2)+" | "+fmtS(y,2)+")";$("v2").textContent=fmt(m,2);
+  $("v3").textContent=fmt(y-m*x,2);$("v4").textContent=Math.abs(m)<1e-3?"keine":fmt(x-y/m,3);
+  if(st.mode==="newton"){
+    let t="<tr><th>n</th><th>xₙ</th><th>f(xₙ)</th><th>f′(xₙ)</th></tr>";
+    st.it.forEach((v,i)=>{t+="<tr><td>"+i+"</td><td>"+fmt(v,6)+"</td><td>"+fmt(o.f(v),6)+"</td><td>"+fmt(o.d(v),4)+"</td></tr>";});
+    $("tab").innerHTML=t;$("sub").textContent=(st.it.length-1)+" Schritt"+(st.it.length===2?"":"e")+(x<o.xr[0]||x>o.xr[1]?" · letzte Näherung liegt außerhalb des Bildes":"");
+    $("step").disabled=st.it.length>15||Math.abs(o.d(x))<1e-9||Math.abs(o.f(x))<1e-12;
+  } else $("sub").textContent="";
+}
+function setX(x){const o=cur();x=Math.round(Math.max(o.xr[0],Math.min(o.xr[1],x))*20)/20;$("xR").value=x;
+  if(st.mode==="tan")st.x=x;else st.it=[x];draw();}
+function setF(i){st.fi=i;const o=cur();const r=$("xR");r.min=o.xr[0];r.max=o.xr[1];setX(o.x0);}
+segBind("m",m=>{st.mode=m;const n=m==="newton";$("nBox").hidden=!n;$("nv").hidden=!n;$("tv").hidden=n;
+  $("xL").textContent=n?"Startwert x₀":"Berührstelle x₀";$("h2").textContent=n?"Newton-Verfahren: Tangente für Tangente":"Graph von f mit Tangente";
+  setX(n?st.x:(st.it[0]??st.x));});
+$("step").addEventListener("click",()=>{const o=cur(),x=st.it[st.it.length-1];st.it.push(x-o.f(x)/o.d(x));draw();});
+$("reset").addEventListener("click",()=>{st.it=[st.it[0]];draw();});
+$("xR").addEventListener("input",e=>setX(+e.target.value));
+sel.addEventListener("change",e=>setF(+e.target.value));
+draggable($("cv"),()=>g,x=>setX(x));
+onTheme(draw);setF(0);
+})();
+</script>
+</html>

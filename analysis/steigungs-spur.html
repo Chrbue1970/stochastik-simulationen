@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>Steigungs-Spur: grafisch ableiten</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+  --bg:#F4F7FB; --surface:#FFFFFF; --hell:#EAF1FA; --fg:#18212E; --muted:#596476; --line:#D6DFEA; --grid:#E6ECF3;
+  --accent:#1F5FA8; --accent-fg:#FFFFFF;
+  --s1:#1F5FA8; --s2:#C0392B; --s3:#2E8B57; --s4:#E07B18; --s5:#7B4BB7;
+  --s1-pale:#C6D6EC; --s2-pale:#F0C6C0;
+  --ref:#18212E; --band:rgba(242,194,48,.30); --dim:#E3E8EF;
+  --gelb:#F2C230; --gelb-bg:#FDF4D6;
+  --f-display:"Lexend","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F141B; --surface:#171F2A; --hell:#1C2836; --fg:#E5EBF2; --muted:#9BA7B8; --line:#2B3747; --grid:#222C39;
+  --accent:#6EA6EA; --accent-fg:#0F141B;
+  --s1:#6EA6EA; --s2:#E8624F; --s3:#4FB582; --s4:#F0A04B; --s5:#B08AE6;
+  --s1-pale:#253A55; --s2-pale:#5C2C27;
+  --ref:#E5EBF2; --band:rgba(233,192,74,.22); --dim:#1F2833;
+  --gelb:#E9C04A; --gelb-bg:#2E2814; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F141B; --surface:#171F2A; --hell:#1C2836; --fg:#E5EBF2; --muted:#9BA7B8; --line:#2B3747; --grid:#222C39;
+  --accent:#6EA6EA; --accent-fg:#0F141B;
+  --s1:#6EA6EA; --s2:#E8624F; --s3:#4FB582; --s4:#F0A04B; --s5:#B08AE6;
+  --s1-pale:#253A55; --s2-pale:#5C2C27;
+  --ref:#E5EBF2; --band:rgba(233,192,74,.22); --dim:#1F2833;
+  --gelb:#E9C04A; --gelb-bg:#2E2814; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;
+  font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:700}
+h2{font-size:1.15rem;font-weight:600}
+p{margin:0}
+.ol{text-decoration:overline;text-decoration-thickness:1.5px}
+header{display:flex;flex-direction:column;gap:8px;border-bottom:3px solid var(--accent);padding-bottom:16px}
+.eyebrow{font-family:var(--f-display);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.eyebrow a{color:inherit}
+.lead{color:var(--muted);max-width:68ch}
+.main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel,.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{gap:10px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:820px){.row2{grid-template-columns:minmax(0,1fr)}}
+.headrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sub,.hint{color:var(--muted);font-size:.9rem}
+.ctrl{display:flex;flex-direction:column;gap:6px}
+.ctrl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctrl-top label{font-weight:600}
+.smalllabel,.ctrl>label:not(.check){font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.num{display:flex;align-items:center;gap:4px;font-weight:700}
+.num input{width:4.8em;font:inherit;font-weight:700;text-align:right;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:9px 14px;font-weight:700}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btnrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.btnrow .btn{padding:8px 4px}
+.chip{border:1px solid var(--line);background:var(--hell);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:.9rem}
+.chip:hover{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--surface);color:var(--fg);padding:7px 6px;font-size:.9rem;line-height:1.25}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);font-weight:700}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.95rem}
+.check input{accent-color:var(--accent);margin-top:4px}
+.bignum{font-family:var(--f-display);font-size:2.4rem;font-weight:700;line-height:1;color:var(--accent)}
+canvas.chart{display:block;width:100%;height:280px}
+@media (max-width:640px){canvas.chart{height:230px}}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--muted)}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:18px;height:10px;border-radius:2px}
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:right}
+th{background:var(--hell);text-align:center}
+.result{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+.result .txt{flex:1;min-width:220px}
+.entdecken{background:var(--gelb-bg);border:1px solid var(--gelb);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.entdecken ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:10px;max-width:80ch}
+summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:.92rem}
+details p{margin-top:4px;font-size:.95rem}
+footer{color:var(--muted);font-size:.88rem}
+footer a{color:var(--accent)}
+[hidden]{display:none!important}
+
+/* Zusatz für die Analysis-Simulationen: keine automatische Großschreibung (sonst wird f zu F). */
+.smalllabel,.ctrl>label:not(.check){text-transform:none;letter-spacing:.02em;font-size:.9rem}
+canvas.plot{display:block;width:100%;height:330px;touch-action:none}
+canvas.plot.drag{cursor:grab}
+canvas.plot.small{height:240px}
+canvas.plot.tiny{height:190px}
+@media (max-width:640px){canvas.plot{height:260px}canvas.plot.small{height:200px}canvas.plot.tiny{height:170px}}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.val{background:var(--hell);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.val b{font-family:var(--f-display);font-size:1.2rem;overflow-wrap:anywhere}
+.val span{font-size:.85rem;color:var(--muted);font-weight:600}
+.state{font-family:var(--f-display);font-weight:600}
+.mono{font-family:var(--f-display);font-weight:600}
+
+/* Layout: links Regler, rechts oben der Graph von f mit Tangente, darunter das Koordinatensystem für f'. */
+canvas.plot{display:block;width:100%;height:330px;touch-action:none;cursor:grab}
+canvas.plot.small{height:270px;cursor:default}
+@media (max-width:640px){canvas.plot{height:260px}canvas.plot.small{height:220px}}
+.vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.val{background:var(--hell);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.val b{font-family:var(--f-display);font-size:1.25rem}
+.val span{font-size:.85rem;color:var(--muted);letter-spacing:.02em;font-weight:600}
+.ctrl>label[for=fn]{text-transform:none;letter-spacing:.02em;font-size:.9rem}
+.state{font-family:var(--f-display);font-weight:600}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Differenzialrechnung · Simulation A1 · zu Modul 2 (Ableitungsfunktion) und Kapitel III, Modul 1 (Monotonie)</span>
+    <h1>Steigungs-Spur: grafisch ableiten</h1>
+    <p class="lead">Ziehe den Punkt über den Graphen von f. Die Tangente zeigt die Steigung an dieser Stelle. Jede Steigung wird unten als Punkt (x | f'(x)) eingetragen. So entsteht Schritt für Schritt der Graph der Ableitungsfunktion f'.</p>
+  </header>
+
+  <div class="main">
+    <section class="panel" aria-label="Einstellungen">
+      <div class="ctrl">
+        <label for="fn">Funktion f</label>
+        <select id="fn"></select>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="xR">Stelle x₀</label><span class="num" id="xV">0,00</span></div>
+        <input id="xR" type="range" min="-3" max="3" step="0.01" value="0">
+        <span class="hint">oder den Punkt im Bild mit Maus oder Finger ziehen</span>
+      </div>
+      <div class="ctrl">
+        <span class="smalllabel">Spur</span>
+        <div class="btnrow" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="btn" id="play">Abfahren</button><button class="btn ghost" id="clear">Spur löschen</button></div>
+      </div>
+      <label class="check"><input type="checkbox" id="tan" checked> Tangente zeigen</label>
+      <label class="check"><input type="checkbox" id="tri" checked> Steigungsdreieck zeigen</label>
+      <label class="check"><input type="checkbox" id="mono"> Steigen und Fallen farbig markieren</label>
+      <label class="check"><input type="checkbox" id="true"> Exakten Graphen von f' einblenden</label>
+      <div class="ctrl"><span class="smalllabel">An dieser Stelle</span><span class="state" id="state">–</span></div>
+    </section>
+
+    <section class="stack">
+      <div class="card">
+        <div class="headrow"><h2>Graph von f mit Tangente</h2><span class="sub" id="term"></span></div>
+        <canvas id="cf" class="plot" aria-label="Graph von f mit verschiebbarem Punkt und Tangente"></canvas>
+        <div class="vals">
+          <div class="val"><span>x₀</span><b id="v1">–</b></div>
+          <div class="val"><span>f(x₀)</span><b id="v2">–</b></div>
+          <div class="val"><span>Steigung f'(x₀)</span><b id="v3" style="color:var(--s2)">–</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="headrow"><h2>Die Spur: Graph von f'</h2><span class="sub" id="cnt"></span></div>
+        <canvas id="cd" class="plot small" aria-label="Koordinatensystem für die Ableitung mit den gesammelten Steigungspunkten"></canvas>
+        <div class="key"><span><i style="background:var(--s1)"></i>Graph von f</span><span><i style="background:var(--s2)"></i>Tangente / Steigungspunkte</span><span><i style="background:var(--s4)"></i>exakter Graph von f'</span><span><i style="background:var(--s3)"></i>f steigt</span><span><i style="background:var(--s5)"></i>f fällt</span></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="entdecken">
+    <h2>Entdecken</h2>
+    <ol>
+      <li>Wähle f(x) = ⅓x³ − x und lass die Spur abfahren. Welche Form hat der Graph von f'? Prüfe deine Vermutung mit dem exakten Graphen.
+        <details><summary>Lösungshinweis</summary><p>Eine nach oben geöffnete Parabel. Exakt gilt f'(x) = x² − 1.</p></details></li>
+      <li>Suche die Stellen, an denen die Tangente waagerecht ist. Was siehst du dort unten beim Graphen von f'?
+        <details><summary>Lösungshinweis</summary><p>Bei x = −1 und x = 1 ist die Steigung 0. Dort hat f' Nullstellen: Die Spur schneidet die x-Achse.</p></details></li>
+      <li>Schalte „Steigen und Fallen farbig markieren“ ein. Wo liegt die Spur oberhalb, wo unterhalb der x-Achse?
+        <details><summary>Lösungshinweis</summary><p>Wo f steigt, ist f'(x) &gt; 0 (Spur oberhalb). Wo f fällt, ist f'(x) &lt; 0 (Spur unterhalb). Das ist das Monotoniekriterium.</p></details></li>
+      <li>Wähle die Sinusfunktion. Welche bekannte Funktion zeichnet die Spur?
+        <details><summary>Lösungshinweis</summary><p>Die Kosinusfunktion: (sin x)' = cos x.</p></details></li>
+      <li>Wähle f(x) = eˣ. Vergleiche die Höhe des Punktes oben mit der Höhe des Spurpunktes unten. Was fällt auf?
+        <details><summary>Lösungshinweis</summary><p>Beide sind gleich: Bei eˣ ist die Steigung an jeder Stelle so groß wie der Funktionswert, also f'(x) = eˣ.</p></details></li>
+      <li>Wähle die Funktion „x³/6 − x² + x + 2“. An welcher Stelle ist die Steigung am kleinsten? Was ist dort mit der Krümmung des Graphen von f?
+        <details><summary>Lösungshinweis</summary><p>Bei x = 2 hat f' seinen Tiefpunkt (Steigung −1). Dort wechselt der Graph von f von einer Rechts- in eine Linkskurve: Wendestelle.</p></details></li>
+    </ol>
+  </section>
+
+  <footer>Gehört zu: Analysis-Paket „Differenzialrechnung“ (grundlegendes Niveau), Modul 2 und 6, sowie „Extrem- und Wendestellen“, Modul 1, 2 und 5. Die Seite speichert keine Daten. <a href="./" style="color:var(--accent)">Alle Simulationen</a></footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fN=n=>Math.round(n).toLocaleString("de-DE").replace(/\./g," ");
+const fD=(x,d)=>x.toFixed(d).replace(".",",");
+let C={};
+function readColors(){const cs=getComputedStyle(document.documentElement);
+  ["s1","s2","s3","s4","s5","s1-pale","s2-pale","ref","band","grid","muted","fg","surface","line","dim","accent","hell","gelb"].forEach(k=>C[k]=cs.getPropertyValue("--"+k).trim());}
+function onTheme(fn){readColors();const r=()=>{readColors();fn();};
+  const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener?mq.addEventListener("change",r):mq.addListener(r);
+  new MutationObserver(r).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  let t;window.addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(fn,80);});}
+function setupCanvas(cv){const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  ctx.font="13px "+getComputedStyle(document.body).fontFamily;return {ctx,w,h};}
+function segBind(attr,fn){const bs=document.querySelectorAll("[data-"+attr+"]");
+  bs.forEach(b=>b.addEventListener("click",()=>{bs.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));fn(b.dataset[attr]);}));}
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Binomial und Normal */
+function lnFact(n){let s=0;for(let i=2;i<=n;i++)s+=Math.log(i);return s;}
+function binomPMF(n,p){const a=new Float64Array(n+1);
+  if(p<=0){a[0]=1;return a;} if(p>=1){a[n]=1;return a;}
+  const lf=[0];for(let i=1;i<=n;i++)lf[i]=lf[i-1]+Math.log(i);
+  for(let k=0;k<=n;k++)a[k]=Math.exp(lf[n]-lf[k]-lf[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p));return a;}
+function erf(x){const t=1/(1+0.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;}
+function Phi(z){return 0.5*(1+erf(z/Math.SQRT2));}
+function invPhi(q){let lo=-10,hi=10;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<q)lo=m;else hi=m;}return (lo+hi)/2;}
+function randBinom(n,p){let k=0;for(let i=0;i<n;i++)if(Math.random()<p)k++;return k;}
+
+(function(){
+const F=[
+ {id:"kub",name:"f(x) = ⅓x³ − x",f:x=>x*x*x/3-x,d:x=>x*x-1,dterm:"f'(x) = x² − 1",xr:[-3,3],yr:[-3,3],dr:[-2,5]},
+ {id:"par",name:"f(x) = −0,5x² + 2x + 1",f:x=>-0.5*x*x+2*x+1,d:x=>-x+2,dterm:"f'(x) = −x + 2",xr:[-1.5,5.5],yr:[-2,4.5],dr:[-4,4]},
+ {id:"w",name:"f(x) = x³/6 − x² + x + 2",f:x=>x*x*x/6-x*x+x+2,d:x=>x*x/2-2*x+1,dterm:"f'(x) = ½x² − 2x + 1",xr:[-1,5],yr:[-0.5,4],dr:[-1.5,3.5]},
+ {id:"vier",name:"f(x) = ¼x⁴ − x²",f:x=>x**4/4-x*x,d:x=>x**3-2*x,dterm:"f'(x) = x³ − 2x",xr:[-2.4,2.4],yr:[-1.6,2.4],dr:[-5,5]},
+ {id:"sin",name:"f(x) = sin(x)",f:Math.sin,d:Math.cos,dterm:"f'(x) = cos(x)",xr:[-0.5,6.8],yr:[-1.6,1.6],dr:[-1.6,1.6],pi:true},
+ {id:"exp",name:"f(x) = eˣ",f:Math.exp,d:Math.exp,dterm:"f'(x) = eˣ",xr:[-3,2],yr:[-0.5,6],dr:[-0.5,6]},
+ {id:"tee",name:"Tee kühlt ab: T(t) = 20 + 70·e^(−0,1t)",f:x=>20+70*Math.exp(-0.1*x),d:x=>-7*Math.exp(-0.1*x),dterm:"T'(t) = −7·e^(−0,1t)",xr:[0,40],yr:[0,95],dr:[-8,1],var:"t"}
+];
+const st={fi:0,x:0,tan:true,tri:true,mono:false,tru:false,trace:[],playing:false};
+const sel=$("fn");F.forEach((o,i)=>{const op=document.createElement("option");op.value=i;op.textContent=o.name;sel.appendChild(op);});
+const cur=()=>F[st.fi];
+function fmt(v,d=2){return fD(Math.abs(v)<5e-3&&d<=2?0:v,d).replace("-","−");}
+function niceStep(range,px){const raw=range/(px/55);const p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+function frame(cv,xr,yr){
+  const {ctx,w,h}=setupCanvas(cv);const L=34,R=10,T=10,B=24;
+  const X=x=>L+(x-xr[0])/(xr[1]-xr[0])*(w-L-R),Y=y=>T+(yr[1]-y)/(yr[1]-yr[0])*(h-T-B);
+  const Xi=px=>xr[0]+(px-L)/(w-L-R)*(xr[1]-xr[0]);
+  const o=cur();ctx.lineWidth=1;ctx.font="12px "+getComputedStyle(document.body).fontFamily;
+  // Gitter
+  const sx=o.pi?Math.PI/2:niceStep(xr[1]-xr[0],w),sy=niceStep(yr[1]-yr[0],h);
+  ctx.strokeStyle=C.grid;
+  for(let gx=Math.ceil(xr[0]/sx)*sx;gx<=xr[1];gx+=sx){ctx.beginPath();ctx.moveTo(X(gx),T);ctx.lineTo(X(gx),h-B);ctx.stroke();}
+  for(let gy=Math.ceil(yr[0]/sy)*sy;gy<=yr[1];gy+=sy){ctx.beginPath();ctx.moveTo(L,Y(gy));ctx.lineTo(w-R,Y(gy));ctx.stroke();}
+  // Achsen
+  ctx.strokeStyle=C.fg;ctx.lineWidth=1.3;
+  const y0=Math.min(Math.max(Y(0),T),h-B),x0=Math.min(Math.max(X(0),L),w-R);
+  ctx.beginPath();ctx.moveTo(L,y0);ctx.lineTo(w-R,y0);ctx.moveTo(x0,T);ctx.lineTo(x0,h-B);ctx.stroke();
+  ctx.fillStyle=C.muted;ctx.textAlign="center";ctx.textBaseline="top";
+  const piL=["","π/2","π","3π/2","2π"];
+  for(let gx=Math.ceil(xr[0]/sx)*sx;gx<=xr[1]+1e-9;gx+=sx){if(Math.abs(gx)<1e-9)continue;
+    const lab=o.pi?(Math.round(gx/(Math.PI/2))>0?piL[Math.round(gx/(Math.PI/2))]:""):fD(+gx.toFixed(4),Number.isInteger(+gx.toFixed(4))?0:1);
+    ctx.fillText(lab,X(gx),Math.min(y0+4,h-B+4));}
+  ctx.textAlign="right";ctx.textBaseline="middle";
+  for(let gy=Math.ceil(yr[0]/sy)*sy;gy<=yr[1]+1e-9;gy+=sy){if(Math.abs(gy)<1e-9)continue;ctx.fillText(fD(+gy.toFixed(4),Number.isInteger(+gy.toFixed(4))?0:1).replace("-","−"),x0-4,Y(gy));}
+  return {ctx,w,h,X,Y,Xi,L,R,T,B};
+}
+function curve(g,fn,xr,col,lw){const {ctx,X,Y}=g;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();
+  const n=400;let pen=false;for(let i=0;i<=n;i++){const x=xr[0]+(xr[1]-xr[0])*i/n,y=fn(x);
+    if(!isFinite(y)){pen=false;continue;}pen?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y));pen=true;}ctx.stroke();}
+let gTop=null;
+function draw(){
+  const o=cur(),x=st.x,y=o.f(x),m=o.d(x);
+  // oben
+  const g=frame($("cf"),o.xr,o.yr);gTop=g;const {ctx,X,Y}=g;
+  ctx.save();ctx.beginPath();ctx.rect(g.L,g.T,g.w-g.L-g.R,g.h-g.T-g.B);ctx.clip();
+  if(st.mono){const n=300;ctx.lineWidth=7;for(let i=0;i<n;i++){const a=o.xr[0]+(o.xr[1]-o.xr[0])*i/n,b=o.xr[0]+(o.xr[1]-o.xr[0])*(i+1)/n;
+    ctx.strokeStyle=o.d((a+b)/2)>=0?C.s3:C.s5;ctx.globalAlpha=.35;ctx.beginPath();ctx.moveTo(X(a),Y(o.f(a)));ctx.lineTo(X(b),Y(o.f(b)));ctx.stroke();}ctx.globalAlpha=1;}
+  curve(g,o.f,o.xr,C.s1,2.6);
+  if(st.tan){curve(g,t=>y+m*(t-x),o.xr,C.s2,1.8);}
+  if(st.tri){const dx=(o.xr[1]-o.xr[0])/8;ctx.strokeStyle=C.s2;ctx.lineWidth=1.4;ctx.setLineDash([5,4]);
+    ctx.beginPath();ctx.moveTo(X(x),Y(y));ctx.lineTo(X(x+dx),Y(y));ctx.lineTo(X(x+dx),Y(y+m*dx));ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=C.s2;ctx.font="600 12px "+getComputedStyle(document.body).fontFamily;ctx.textAlign="center";ctx.textBaseline="top";
+    ctx.fillText(fmt(dx,o.var?0:2).replace(/,00$/,""),X(x+dx/2),Y(y)+(m>0?4:-16));
+    ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(fmt(m*dx),X(x+dx)+5,Y(y+m*dx/2));}
+  ctx.restore();
+  ctx.beginPath();ctx.arc(X(x),Y(y),7,0,2*Math.PI);ctx.fillStyle=C.s2;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=C.surface;ctx.stroke();
+  // unten
+  const h=frame($("cd"),o.xr,o.dr),c2=h.ctx;
+  c2.save();c2.beginPath();c2.rect(h.L,h.T,h.w-h.L-h.R,h.h-h.T-h.B);c2.clip();
+  if(st.tru)curve(h,o.d,o.xr,C.s4,2.2);
+  st.trace.forEach(p=>{c2.beginPath();c2.arc(h.X(p[0]),h.Y(p[1]),3,0,2*Math.PI);
+    c2.fillStyle=st.mono?(p[1]>=0?C.s3:C.s5):C.s2;c2.fill();});
+  c2.strokeStyle=C.muted;c2.setLineDash([3,4]);c2.lineWidth=1;c2.beginPath();c2.moveTo(h.X(x),h.T);c2.lineTo(h.X(x),h.h-h.B);c2.stroke();c2.setLineDash([]);
+  c2.restore();
+  c2.beginPath();c2.arc(h.X(x),h.Y(m),6,0,2*Math.PI);c2.fillStyle=C.s2;c2.fill();c2.lineWidth=2;c2.strokeStyle=C.surface;c2.stroke();
+  // Werte
+  const v=o.var||"x";
+  $("v1").textContent=fmt(x);$("v2").textContent=fmt(y);$("v3").textContent=fmt(m);
+  $("xV").textContent=fmt(x);
+  $("term").textContent=st.tru?o.dterm:"";
+  $("cnt").textContent=st.trace.length+" Punkte gesammelt";
+  $("state").textContent=Math.abs(m)<0.03?"waagerechte Tangente: f'("+v+"₀) = 0":m>0?"f steigt, also f'("+v+"₀) > 0":"f fällt, also f'("+v+"₀) < 0";
+}
+function addTrace(){const o=cur();st.trace.push([st.x,o.d(st.x)]);if(st.trace.length>1500)st.trace.shift();}
+function setX(x,rec=true){const o=cur();st.x=Math.min(o.xr[1],Math.max(o.xr[0],x));$("xR").value=st.x;if(rec)addTrace();draw();}
+function setF(i){st.fi=i;const o=cur();const r=$("xR");r.min=o.xr[0];r.max=o.xr[1];r.step=(o.xr[1]-o.xr[0])/600;
+  st.trace=[];st.x=o.xr[0]+(o.xr[1]-o.xr[0])*0.2;r.value=st.x;stop();draw();}
+// Ziehen
+let drag=false;const cf=$("cf");
+function pxToX(e){const r=cf.getBoundingClientRect();return gTop.Xi(e.clientX-r.left);}
+cf.addEventListener("pointerdown",e=>{drag=true;cf.setPointerCapture(e.pointerId);cf.style.cursor="grabbing";stop();st.resume=false;setX(pxToX(e));});
+cf.addEventListener("pointermove",e=>{if(drag)setX(pxToX(e));});
+cf.addEventListener("pointerup",()=>{drag=false;cf.style.cursor="grab";});
+cf.addEventListener("pointercancel",()=>{drag=false;});
+// Abfahren
+let raf=0,lt=0;
+function stop(){st.playing=false;cancelAnimationFrame(raf);raf=0;$("play").textContent="Abfahren";}
+function step(t){const o=cur(),dt=Math.min(0.05,(t-lt)/1000||0);lt=t;
+  const nx=st.x+(o.xr[1]-o.xr[0])*dt/6;
+  if(nx>=o.xr[1]){setX(o.xr[1]);stop();return;}
+  setX(nx);raf=requestAnimationFrame(step);}
+$("play").addEventListener("click",()=>{if(st.playing){stop();st.resume=true;$("play").textContent="Weiter";return;}const o=cur();
+  if(REDUCE){const n=120;st.trace=[];for(let i=0;i<=n;i++){st.x=o.xr[0]+(o.xr[1]-o.xr[0])*i/n;addTrace();}$("xR").value=st.x;draw();return;}
+  if(!st.resume||st.x>=o.xr[1]-1e-9)st.x=o.xr[0];st.resume=false;st.playing=true;$("play").textContent="Anhalten";lt=performance.now();raf=requestAnimationFrame(step);});
+$("clear").addEventListener("click",()=>{st.trace=[];draw();});
+$("xR").addEventListener("input",e=>{stop();st.resume=false;setX(+e.target.value);});
+sel.addEventListener("change",e=>{st.resume=false;setF(+e.target.value);});
+$("tan").addEventListener("change",e=>{st.tan=e.target.checked;draw();});
+$("tri").addEventListener("change",e=>{st.tri=e.target.checked;draw();});
+$("mono").addEventListener("change",e=>{st.mono=e.target.checked;draw();});
+$("true").addEventListener("change",e=>{st.tru=e.target.checked;draw();});
+onTheme(()=>draw());
+setF(0);
+})();
+</script>
+</html>
