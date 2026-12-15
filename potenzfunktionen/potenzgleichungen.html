@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>Potenzgleichungen sehen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+  --bg:#F4F7FB; --surface:#FFFFFF; --hell:#EAF1FA; --fg:#18212E; --muted:#596476; --line:#D6DFEA; --grid:#E6ECF3;
+  --accent:#1F5FA8; --accent-fg:#FFFFFF;
+  --s1:#1F5FA8; --s2:#C0392B; --s3:#2E8B57; --s4:#E07B18; --s5:#7B4BB7;
+  --s1-pale:#C6D6EC; --s2-pale:#F0C6C0;
+  --ref:#18212E; --band:rgba(242,194,48,.30); --dim:#E3E8EF;
+  --gelb:#F2C230; --gelb-bg:#FDF4D6;
+  --f-display:"Lexend","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F141B; --surface:#171F2A; --hell:#1C2836; --fg:#E5EBF2; --muted:#9BA7B8; --line:#2B3747; --grid:#222C39;
+  --accent:#6EA6EA; --accent-fg:#0F141B;
+  --s1:#6EA6EA; --s2:#E8624F; --s3:#4FB582; --s4:#F0A04B; --s5:#B08AE6;
+  --s1-pale:#253A55; --s2-pale:#5C2C27;
+  --ref:#E5EBF2; --band:rgba(233,192,74,.22); --dim:#1F2833;
+  --gelb:#E9C04A; --gelb-bg:#2E2814; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F141B; --surface:#171F2A; --hell:#1C2836; --fg:#E5EBF2; --muted:#9BA7B8; --line:#2B3747; --grid:#222C39;
+  --accent:#6EA6EA; --accent-fg:#0F141B;
+  --s1:#6EA6EA; --s2:#E8624F; --s3:#4FB582; --s4:#F0A04B; --s5:#B08AE6;
+  --s1-pale:#253A55; --s2-pale:#5C2C27;
+  --ref:#E5EBF2; --band:rgba(233,192,74,.22); --dim:#1F2833;
+  --gelb:#E9C04A; --gelb-bg:#2E2814; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;
+  font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:700}
+h2{font-size:1.15rem;font-weight:600}
+p{margin:0}
+.ol{text-decoration:overline;text-decoration-thickness:1.5px}
+header{display:flex;flex-direction:column;gap:8px;border-bottom:3px solid var(--accent);padding-bottom:16px}
+.eyebrow{font-family:var(--f-display);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.eyebrow a{color:inherit}
+.lead{color:var(--muted);max-width:68ch}
+.main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel,.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{gap:10px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:820px){.row2{grid-template-columns:minmax(0,1fr)}}
+.headrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sub,.hint{color:var(--muted);font-size:.9rem}
+.ctrl{display:flex;flex-direction:column;gap:6px}
+.ctrl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctrl-top label{font-weight:600}
+.smalllabel,.ctrl>label:not(.check){font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.num{display:flex;align-items:center;gap:4px;font-weight:700}
+.num input{width:4.8em;font:inherit;font-weight:700;text-align:right;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:9px 14px;font-weight:700}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btnrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.btnrow .btn{padding:8px 4px}
+.chip{border:1px solid var(--line);background:var(--hell);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:.9rem}
+.chip:hover{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--surface);color:var(--fg);padding:7px 6px;font-size:.9rem;line-height:1.25}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);font-weight:700}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.95rem}
+.check input{accent-color:var(--accent);margin-top:4px}
+.bignum{font-family:var(--f-display);font-size:2.4rem;font-weight:700;line-height:1;color:var(--accent)}
+canvas.chart{display:block;width:100%;height:280px}
+@media (max-width:640px){canvas.chart{height:230px}}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--muted)}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:18px;height:10px;border-radius:2px}
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:right}
+th{background:var(--hell);text-align:center}
+.result{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+.result .txt{flex:1;min-width:220px}
+.entdecken{background:var(--gelb-bg);border:1px solid var(--gelb);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.entdecken ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:10px;max-width:80ch}
+summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:.92rem}
+details p{margin-top:4px;font-size:.95rem}
+footer{color:var(--muted);font-size:.88rem}
+footer a{color:var(--accent)}
+[hidden]{display:none!important}
+
+/* Zusatz für die Analysis-Simulationen: keine automatische Großschreibung (sonst wird f zu F). */
+.smalllabel,.ctrl>label:not(.check){text-transform:none;letter-spacing:.02em;font-size:.9rem}
+canvas.plot{display:block;width:100%;height:330px;touch-action:none}
+canvas.plot.drag{cursor:grab}
+canvas.plot.small{height:240px}
+canvas.plot.tiny{height:190px}
+@media (max-width:640px){canvas.plot{height:260px}canvas.plot.small{height:200px}canvas.plot.tiny{height:170px}}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.val{background:var(--hell);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.val b{font-family:var(--f-display);font-size:1.2rem;overflow-wrap:anywhere}
+.val span{font-size:.85rem;color:var(--muted);font-weight:600}
+.state{font-family:var(--f-display);font-weight:600}
+.mono{font-family:var(--f-display);font-weight:600}
+
+#cv{height:440px}@media (max-width:640px){#cv{height:330px}}
+.eq{font-family:var(--f-display);font-size:1.45rem;font-weight:700;color:var(--s1)}
+#rt td,#rt th{text-align:center}
+#rt td.on{background:color-mix(in srgb,var(--s4) 25%,var(--surface));font-weight:700;outline:2px solid var(--s4)}
+.sol{font-family:var(--f-display);font-size:1.15rem;font-weight:600}
+.umst{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family:var(--f-display);font-weight:600}
+.umst input{width:4.2em;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);text-align:right}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Potenzfunktionen · Simulation P5 · zu Modul 5</span>
+    <h1>Potenzgleichungen sehen</h1>
+    <p class="lead">Die Lösungen der Gleichung xⁿ = a sind die x-Werte der Schnittpunkte des Graphen von y = xⁿ mit der waagerechten Geraden y = a. Verschiebe die Gerade und ändere den Exponenten: Wie viele Lösungen gibt es?</p>
+  </header>
+
+  <div class="main">
+    <section class="panel" aria-label="Einstellungen">
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="nR">Exponent n</label><span class="num" id="nV">2</span></div>
+        <input id="nR" type="range" min="0" max="11" step="1" value="5">
+        <span class="hint">von −4 bis 6, dazu ½ (Wurzel) und ⅓</span>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="aR">rechte Seite a</label><span class="num" id="aV">4</span></div>
+        <input id="aR" type="range" min="-5" max="5" step="0.1" value="4">
+        <span class="hint">Die rote Gerade lässt sich auch im Bild ziehen.</span>
+      </div>
+      <div class="chips"><button class="chip" data-a="4">a = 4</button><button class="chip" data-a="1">a = 1</button><button class="chip" data-a="0">a = 0</button><button class="chip" data-a="-1">a = −1</button></div>
+      <div class="ctrl"><span class="smalllabel">Umstell-Helfer</span>
+        <div class="umst"><input id="k" type="number" step="any" value="2" aria-label="Faktor k"> · xⁿ + <input id="d" type="number" step="any" value="-10" aria-label="Summand d"> = <input id="e" type="number" step="any" value="152" aria-label="rechte Seite e"></div>
+        <button class="btn ghost" id="ums">Umstellen und anzeigen</button>
+        <span class="hint" id="umsH">Beispiel aus dem Leitfaden: 2x⁴ − 10 = 152 (mit n = 4).</span>
+      </div>
+    </section>
+
+    <section class="stack">
+      <div class="card">
+        <div class="headrow"><span class="eq" id="eq">x² = 4</span><span class="sub" id="cnt"></span></div>
+        <canvas id="cv" class="plot drag" aria-label="Graph von x hoch n und die Gerade y = a"></canvas>
+        <p class="sol" id="sol"></p>
+        <p class="sub" id="why"></p>
+      </div>
+      <div class="card">
+        <div class="headrow"><h2>Lösungstabelle für xⁿ = a (n natürlich)</h2></div>
+        <div class="tscroll"><table id="rt">
+          <tr><th></th><th>n gerade</th><th>n ungerade</th></tr>
+          <tr><th>a &gt; 0</th><td id="t00">zwei Lösungen: ± ⁿ√a</td><td id="t01">eine Lösung: ⁿ√a</td></tr>
+          <tr><th>a = 0</th><td id="t10">eine Lösung: 0</td><td id="t11">eine Lösung: 0</td></tr>
+          <tr><th>a &lt; 0</th><td id="t20">keine Lösung</td><td id="t21">eine Lösung: −ⁿ√|a|</td></tr>
+        </table></div>
+        <p class="sub" id="extra"></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="entdecken">
+    <h2>Entdecken</h2>
+    <ol>
+      <li>Stelle n = 2 ein und schiebe die Gerade von oben nach unten. Wie ändert sich die Anzahl der Lösungen? Wiederhole das für n = 3.
+        <details><summary>Lösungshinweis</summary><p>n = 2: Für a &gt; 0 zwei, für a = 0 eine, für a &lt; 0 keine Lösung. n = 3: immer genau eine Lösung.</p></details></li>
+      <li>Löse x⁴ = 81 und x⁵ = −32 mit der Simulation und prüfe durch Einsetzen.
+        <details><summary>Lösungshinweis</summary><p>x⁴ = 81: x = 3 oder x = −3, denn (±3)⁴ = 81. x⁵ = −32: x = −2, denn (−2)⁵ = −32.</p></details></li>
+      <li>Stelle n = −2 ein. Warum gibt es für a = 0 und für a &lt; 0 keine Lösung?
+        <details><summary>Lösungshinweis</summary><p>x⁻² = 1/x² ist immer positiv und nie 0. Die x-Achse ist Asymptote, sie wird nie erreicht.</p></details></li>
+      <li>Wähle n = ½ (also √x = a). Für welche a gibt es eine Lösung? Was zeigt der Graph für a = −3?
+        <details><summary>Lösungshinweis</summary><p>Nur für a ≥ 0 gibt es genau eine Lösung x = a². Für a = −3 gibt es keinen Schnittpunkt: Eine Wurzel ist nie negativ. Quadrieren würde trotzdem x = 9 liefern, deshalb ist die Probe so wichtig.</p></details></li>
+      <li>Nutze den Umstell-Helfer für 3x² − 5 = 70 (n = 2) und für 0,5x³ + 4 = 0 (n = 3). Welche Gleichung xⁿ = a entsteht jeweils?
+        <details><summary>Lösungshinweis</summary><p>3x² = 75, also x² = 25: x = ±5. 0,5x³ = −4, also x³ = −8: x = −2.</p></details></li>
+    </ol>
+  </section>
+
+  <footer>Gehört zu: Leitfaden „Potenzfunktionen“ (BG Klasse 11), Modul 5. Die Seite speichert keine Daten. <a href="./" style="color:var(--accent)">Alle Simulationen</a></footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fN=n=>Math.round(n).toLocaleString("de-DE").replace(/\./g," ");
+const fD=(x,d)=>x.toFixed(d).replace(".",",");
+let C={};
+function readColors(){const cs=getComputedStyle(document.documentElement);
+  ["s1","s2","s3","s4","s5","s1-pale","s2-pale","ref","band","grid","muted","fg","surface","line","dim","accent","hell","gelb"].forEach(k=>C[k]=cs.getPropertyValue("--"+k).trim());}
+function onTheme(fn){readColors();const r=()=>{readColors();fn();};
+  const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener?mq.addEventListener("change",r):mq.addListener(r);
+  new MutationObserver(r).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  let t;window.addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(fn,80);});}
+function setupCanvas(cv){const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  ctx.font="13px "+getComputedStyle(document.body).fontFamily;return {ctx,w,h};}
+function segBind(attr,fn){const bs=document.querySelectorAll("[data-"+attr+"]");
+  bs.forEach(b=>b.addEventListener("click",()=>{bs.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));fn(b.dataset[attr]);}));}
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Binomial und Normal */
+function lnFact(n){let s=0;for(let i=2;i<=n;i++)s+=Math.log(i);return s;}
+function binomPMF(n,p){const a=new Float64Array(n+1);
+  if(p<=0){a[0]=1;return a;} if(p>=1){a[n]=1;return a;}
+  const lf=[0];for(let i=1;i<=n;i++)lf[i]=lf[i-1]+Math.log(i);
+  for(let k=0;k<=n;k++)a[k]=Math.exp(lf[n]-lf[k]-lf[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p));return a;}
+function erf(x){const t=1/(1+0.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;}
+function Phi(z){return 0.5*(1+erf(z/Math.SQRT2));}
+function invPhi(q){let lo=-10,hi=10;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<q)lo=m;else hi=m;}return (lo+hi)/2;}
+function randBinom(n,p){let k=0;for(let i=0;i<n;i++)if(Math.random()<p)k++;return k;}
+
+/* Zeichenhilfen für Funktionsgraphen (Analysis-Simulationen) */
+const fmt=(v,d=2)=>{if(!isFinite(v))return "–";const r=Math.abs(v)<0.5*Math.pow(10,-d)?0:v;return fD(r,d).replace("-","−");};
+const fmtS=(v,d=2)=>fmt(v,d).replace(/,?0+$/,"").replace(/,$/,"")||"0";   /* ohne Nullen am Ende */
+function niceStep(range,px){const raw=range/(px/55);const p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+const PIL=["","π/2","π","3π/2","2π","5π/2","3π"];
+/* Koordinatensystem zeichnen; gibt Umrechnungen zurück */
+function frame(cv,xr,yr,o={}){
+  const {ctx,w,h}=setupCanvas(cv);const L=o.L??34,R=10,T=10,B=24;
+  const X=x=>L+(x-xr[0])/(xr[1]-xr[0])*(w-L-R),Y=y=>T+(yr[1]-y)/(yr[1]-yr[0])*(h-T-B);
+  const Xi=px=>xr[0]+(px-L)/(w-L-R)*(xr[1]-xr[0]),Yi=py=>yr[1]-(py-T)/(h-T-B)*(yr[1]-yr[0]);
+  const ff=getComputedStyle(document.body).fontFamily;ctx.lineWidth=1;ctx.font="12px "+ff;
+  const sx=o.pi?Math.PI/2:(o.sx||niceStep(xr[1]-xr[0],w)),sy=o.sy||niceStep(yr[1]-yr[0],h);
+  ctx.strokeStyle=C.grid;
+  for(let gx=Math.ceil(xr[0]/sx-1e-9)*sx;gx<=xr[1]+1e-9;gx+=sx){ctx.beginPath();ctx.moveTo(X(gx),T);ctx.lineTo(X(gx),h-B);ctx.stroke();}
+  for(let gy=Math.ceil(yr[0]/sy-1e-9)*sy;gy<=yr[1]+1e-9;gy+=sy){ctx.beginPath();ctx.moveTo(L,Y(gy));ctx.lineTo(w-R,Y(gy));ctx.stroke();}
+  ctx.strokeStyle=C.fg;ctx.lineWidth=1.3;
+  const y0=Math.min(Math.max(Y(0),T),h-B),x0=Math.min(Math.max(X(0),L),w-R);
+  ctx.beginPath();ctx.moveTo(L,y0);ctx.lineTo(w-R,y0);ctx.moveTo(x0,T);ctx.lineTo(x0,h-B);ctx.stroke();
+  ctx.fillStyle=C.muted;ctx.textAlign="center";ctx.textBaseline="top";
+  const lab=v=>fD(+v.toFixed(4),Number.isInteger(+v.toFixed(4))?0:(Math.abs(v*10-Math.round(v*10))<1e-6?1:2)).replace("-","−");
+  for(let gx=Math.ceil(xr[0]/sx-1e-9)*sx;gx<=xr[1]+1e-9;gx+=sx){if(Math.abs(gx)<1e-9)continue;
+    const k=Math.round(gx/(Math.PI/2));const t=o.pi?(k>0?PIL[k]||"":k<0?"−"+(PIL[-k]||""):""):lab(gx);
+    ctx.fillText(t,X(gx),Math.min(y0+4,h-B+4));}
+  ctx.textAlign="right";ctx.textBaseline="middle";
+  for(let gy=Math.ceil(yr[0]/sy-1e-9)*sy;gy<=yr[1]+1e-9;gy+=sy){if(Math.abs(gy)<1e-9)continue;ctx.fillText(lab(gy),x0-4,Y(gy));}
+  if(o.xl||o.yl){ctx.fillStyle=C.fg;ctx.font="italic 600 13px "+ff;
+    if(o.xl){ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillText(o.xl,w-R-2,y0-3);}
+    if(o.yl){ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(o.yl,x0+5,T);}
+    ctx.font="12px "+ff;}
+  return {ctx,w,h,X,Y,Xi,Yi,L,R,T,B,xr,yr,ff,
+    clip(){ctx.save();ctx.beginPath();ctx.rect(L,T,w-L-R,h-T-B);ctx.clip();},unclip(){ctx.restore();}};
+}
+function curve(g,fn,col,lw,dash,xr){const {ctx,X,Y}=g;xr=xr||g.xr;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.beginPath();
+  const n=500,lim=(g.yr[1]-g.yr[0])*20;let pen=false;
+  for(let i=0;i<=n;i++){const x=xr[0]+(xr[1]-xr[0])*i/n,y=fn(x);
+    if(!isFinite(y)||Math.abs(y)>lim){pen=false;continue;}pen?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y));pen=true;}
+  ctx.stroke();ctx.setLineDash([]);}
+function line(g,x1,y1,x2,y2,col,lw,dash){const c=g.ctx;c.strokeStyle=col;c.lineWidth=lw||1.5;c.setLineDash(dash||[]);c.beginPath();c.moveTo(g.X(x1),g.Y(y1));c.lineTo(g.X(x2),g.Y(y2));c.stroke();c.setLineDash([]);}
+function dot(g,x,y,col,r=6,ring=true){const c=g.ctx;c.beginPath();c.arc(g.X(x),g.Y(y),r,0,2*Math.PI);c.fillStyle=col;c.fill();if(ring){c.lineWidth=2;c.strokeStyle=C.surface;c.stroke();}}
+function label(g,txt,x,y,col,dx=6,dy=-6,align="left",base="bottom"){const c=g.ctx;c.fillStyle=col;c.font="600 13px "+g.ff;c.textAlign=align;c.textBaseline=base;c.fillText(txt,g.X(x)+dx,g.Y(y)+dy);}
+/* numerische Hilfen */
+const dnum=(f,x,h=1e-4)=>(f(x+h)-f(x-h))/(2*h);
+const d2num=(f,x,h=1e-3)=>(f(x+h)-2*f(x)+f(x-h))/(h*h);
+function roots(fn,a,b,n=2000){const r=[];let px=a,py=fn(a);
+  for(let i=1;i<=n;i++){const x=a+(b-a)*i/n,y=fn(x);
+    if(py===0)r.push(px);else if(py*y<0){let lo=px,hi=x,fl=py;for(let k=0;k<60;k++){const m=(lo+hi)/2,fm=fn(m);if(fl*fm<=0)hi=m;else{lo=m;fl=fm;}}r.push((lo+hi)/2);}
+    px=x;py=y;}
+  return r.filter((v,i,arr)=>i===0||Math.abs(v-arr[i-1])>1e-6);}
+/* Ziehen auf einer Zeichenfläche: cb(x,y) in Koordinaten */
+function draggable(cv,getG,cb,down){let on=false;
+  const pos=e=>{const r=cv.getBoundingClientRect(),g=getG();return [g.Xi(e.clientX-r.left),g.Yi(e.clientY-r.top)];};
+  cv.addEventListener("pointerdown",e=>{if(down&&down(...pos(e))===false)return;on=true;cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";cb(...pos(e));});
+  cv.addEventListener("pointermove",e=>{if(on)cb(...pos(e));});
+  const up=()=>{on=false;cv.style.cursor="";};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);}
+
+/* Hilfen für die Potenzfunktionen-Simulationen */
+/* Potenz mit ganzzahligem oder gebrochenem Exponenten; Wurzeln nur für x ≥ 0 (wie im Buch) */
+function pw(x,e){if(Number.isInteger(e)){if(x===0&&e<0)return NaN;return Math.pow(x,e);}return x<0?NaN:Math.pow(x,e);}
+const SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻"};
+const sup=s=>String(s).split("").map(c=>SUP[c]||c).join("");
+/* Exponent als Text: 2 → "x²", -2 → "x⁻²", 0.5 → "√x" */
+function xPow(e,v="x"){if(Math.abs(e-0.5)<1e-9)return "√"+v;if(Math.abs(e-1/3)<1e-9)return "∛"+v;if(Math.abs(e-0.25)<1e-9)return "∜"+v;
+  if(!Number.isInteger(e)){const q=Math.round(1/e);return "⁵√".replace("⁵",sup(q))+v;}return e===1?v:v+sup(e);}
+/* Zahl ohne überflüssige Nullen, mit Komma und echtem Minus */
+const zs=(v,d=2)=>fmtS(v,d);
+/* Faktor vor einem Term: 1 → "", -1 → "−", 0,5 → "0,5·" */
+function fac(a,dot=true){if(Math.abs(a-1)<1e-9)return "";if(Math.abs(a+1)<1e-9)return "−";return zs(a)+(dot?"·":"");}
+/* x − c als Text */
+function xMinus(c,v="x"){if(Math.abs(c)<1e-9)return v;return c>0?v+" − "+zs(c):v+" + "+zs(-c);}
+function plusD(d){if(Math.abs(d)<1e-9)return "";return d>0?" + "+zs(d):" − "+zs(-d);}
+/* Graph zeichnen, der an Polstellen unterbrochen wird (Hyperbeln) */
+function curveP(g,fn,col,lw,dash,poles=[],xr){xr=xr||g.xr;const {ctx,X,Y}=g;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);
+  const n=900,lim=(g.yr[1]-g.yr[0])*6;let pen=false,px=null;ctx.beginPath();
+  for(let i=0;i<=n;i++){const x=xr[0]+(xr[1]-xr[0])*i/n,y=fn(x);
+    if(px!==null&&poles.some(p=>(px-p)*(x-p)<=0))pen=false;
+    const prevNaN=px!==null&&!isFinite(fn(px));const ox=px;px=x;if(!isFinite(y)||Math.abs(y)>lim){pen=false;continue;}
+    if(!pen&&prevNaN){let lo=ox,hi=x;for(let k=0;k<40;k++){const m=(lo+hi)/2;if(isFinite(fn(m)))hi=m;else lo=m;}ctx.moveTo(X(hi),Y(fn(hi)));pen=true;}
+    pen?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y));pen=true;}
+  ctx.stroke();ctx.setLineDash([]);}
+function vline(g,x,col,dash=[6,5],lw=1.4){line(g,x,g.yr[0],x,g.yr[1],col,lw,dash);}
+function hline(g,y,col,dash=[6,5],lw=1.4){line(g,g.xr[0],y,g.xr[1],y,col,lw,dash);}
+/* y-Bereich so wählen, dass eine Einheit in x und y gleich lang ist */
+function equalY(cv,xr,yc,o={}){const w=cv.clientWidth,h=cv.clientHeight,L=o.L??34;const ux=(w-L-10)/(xr[1]-xr[0]);const span=(h-34)/ux;return [yc-span/2,yc+span/2];}
+
+{
+const NS=[-4,-3,-2,-1,1,2,3,4,5,6,0.5,1/3];
+const NT=["−4","−3","−2","−1","1","2","3","4","5","6","½","⅓"];
+const st={i:5,a:4};
+let g=null;
+const n=()=>NS[st.i];
+const f=x=>pw(x,n());
+function eqTxt(){return xPow(n())+" = "+zs(st.a,2);}
+function solve(){const e=n(),a=st.a,eps=1e-9;
+  if(Number.isInteger(e)&&e>0){const ev=e%2===0;
+    if(Math.abs(a)<eps)return {xs:[0],cell:[1,ev?0:1],why:"x = 0 ist die einzige Lösung."};
+    if(a>0){const r=Math.pow(a,1/e);return ev?{xs:[-r,r],cell:[0,0],why:"n gerade, a > 0: x = ± "+(e===2?"√":sup(e)+"√")+zs(a)}:{xs:[r],cell:[0,1],why:"n ungerade, a > 0: x = "+sup(e)+"√"+zs(a)};}
+    const r=Math.pow(-a,1/e);return ev?{xs:[],cell:[2,0],why:"n gerade: xⁿ ist nie negativ, also keine Lösung."}:{xs:[-r],cell:[2,1],why:"n ungerade, a < 0: x = −"+sup(e)+"√"+zs(-a)};}
+  if(Number.isInteger(e)){const m=-e,ev=m%2===0;
+    if(a<=eps&&(ev||Math.abs(a)<eps))return {xs:[],why:Math.abs(a)<eps?"1/x"+sup(m)+" wird nie 0: keine Lösung.":"1/x"+sup(m)+" ist bei geradem n immer positiv: keine Lösung."};
+    const b=1/a;const r=Math.pow(Math.abs(b),1/m);
+    const xs=ev?[-r,r]:[a>0?r:-r];
+    return {xs,why:"Umformen: x"+sup(-m)+" = "+zs(a)+"  ⇔  x"+sup(m)+" = 1/"+zs(a)+" = "+zs(b,4)+(ev?"  ⇒  x = ± ":"  ⇒  x = ")+zs(xs[xs.length-1],4)};}
+  const q=Math.round(1/e);
+  if(a<-eps)return {xs:[],why:"Eine Wurzel ist nie negativ: keine Lösung. (Potenzieren würde x = "+zs(Math.pow(a,q),3)+" liefern, die Probe zeigt aber, dass das falsch ist.)"};
+  return {xs:[Math.pow(a,q)],why:(q===2?"√x":"∛x")+" = "+zs(a)+"  ⇔  x = "+zs(a)+sup(q)+" = "+zs(Math.pow(a,q),4)+" (Probe stimmt)"};}
+function draw(){
+  const xr=[-4.2,4.2],yr=[-5.4,5.4];g=frame($("cv"),xr,yr,{sx:1,sy:1});
+  const e=n(),S=solve();
+  g.clip();
+  if(e<0){hline(g,0,C.s4+"99",[5,5],1.2);vline(g,0,C.s4+"99",[5,5],1.2);}
+  curveP(g,f,C.s1,3,[],e<0?[0]:[]);
+  line(g,xr[0],st.a,xr[1],st.a,C.s2,2.4);
+  S.xs.forEach(x=>{if(Math.abs(x)<=4.3)line(g,x,st.a,x,0,C.s3,1.4,[4,4]);});
+  g.unclip();
+  label(g,"y = "+zs(st.a),xr[0],st.a,C.s2,6,st.a>=4.5?16:-6);
+  S.xs.forEach(x=>{if(Math.abs(x)<=4.3){dot(g,x,st.a,C.s3,7);dot(g,x,0,C.s3,5,false);label(g,"x = "+zs(x,2),x,0,C.s3,0,st.a>=0?18:-8,"center",st.a>=0?"top":"bottom");}});
+  $("eq").textContent=eqTxt();
+  const k=S.xs.length;$("cnt").textContent=k===0?"keine Lösung":k===1?"eine Lösung":"zwei Lösungen";
+  $("sol").textContent=k===0?"L = { }":"L = { "+S.xs.map(x=>zs(x,3)).join(" ; ")+" }";
+  $("why").textContent=S.why;
+  ["t00","t01","t10","t11","t20","t21"].forEach(id=>$(id).classList.remove("on"));
+  if(S.cell)$("t"+S.cell[0]+S.cell[1]).classList.add("on");
+  $("extra").textContent=Number.isInteger(e)&&e>0?"":e<0?"Negativer Exponent: Erst mit xⁿ multiplizieren bzw. umformen: x⁻ⁿ = a ⇔ xⁿ = 1/a (für a ≠ 0). Dann gilt die Tabelle.":"Wurzelgleichung: beide Seiten potenzieren, dann immer die Probe machen.";
+  $("nV").textContent=NT[st.i];$("aV").textContent=zs(st.a,1);
+}
+$("nR").addEventListener("input",e=>{st.i=+e.target.value;draw();});
+function setA(v){st.a=Math.round(Math.max(-5,Math.min(5,v))*10)/10;$("aR").value=st.a;draw();}
+$("aR").addEventListener("input",e=>setA(+e.target.value));
+document.querySelectorAll("[data-a]").forEach(b=>b.addEventListener("click",()=>setA(+b.dataset.a)));
+draggable($("cv"),()=>g,(x,y)=>setA(y));
+$("ums").addEventListener("click",()=>{const k=parseFloat($("k").value),d=parseFloat($("d").value),e=parseFloat($("e").value);
+  if(!isFinite(k)||!isFinite(d)||!isFinite(e)||k===0){$("umsH").textContent="Bitte drei Zahlen eingeben, k darf nicht 0 sein.";return;}
+  const a=(e-d)/k;
+  $("umsH").textContent="k·xⁿ + d = e  ⇔  xⁿ = (e − d)/k = ("+zs(e)+" − "+zs(d).replace(/^−/,"(−")+(d<0?")":"")+")/"+zs(k)+" = "+zs(a,4)+(Math.abs(a)>5?". Die Gerade liegt außerhalb des Bildes, die Lösungen stehen trotzdem unter dem Graphen.":"");
+  st.a=a;$("aR").value=Math.max(-5,Math.min(5,a));draw();});
+onTheme(draw);draw();
+}
+</script>

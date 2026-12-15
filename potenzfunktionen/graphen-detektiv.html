@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>Graphen-Detektiv</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+  --bg:#F4F7FB; --surface:#FFFFFF; --hell:#EAF1FA; --fg:#18212E; --muted:#596476; --line:#D6DFEA; --grid:#E6ECF3;
+  --accent:#1F5FA8; --accent-fg:#FFFFFF;
+  --s1:#1F5FA8; --s2:#C0392B; --s3:#2E8B57; --s4:#E07B18; --s5:#7B4BB7;
+  --s1-pale:#C6D6EC; --s2-pale:#F0C6C0;
+  --ref:#18212E; --band:rgba(242,194,48,.30); --dim:#E3E8EF;
+  --gelb:#F2C230; --gelb-bg:#FDF4D6;
+  --f-display:"Lexend","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F141B; --surface:#171F2A; --hell:#1C2836; --fg:#E5EBF2; --muted:#9BA7B8; --line:#2B3747; --grid:#222C39;
+  --accent:#6EA6EA; --accent-fg:#0F141B;
+  --s1:#6EA6EA; --s2:#E8624F; --s3:#4FB582; --s4:#F0A04B; --s5:#B08AE6;
+  --s1-pale:#253A55; --s2-pale:#5C2C27;
+  --ref:#E5EBF2; --band:rgba(233,192,74,.22); --dim:#1F2833;
+  --gelb:#E9C04A; --gelb-bg:#2E2814; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F141B; --surface:#171F2A; --hell:#1C2836; --fg:#E5EBF2; --muted:#9BA7B8; --line:#2B3747; --grid:#222C39;
+  --accent:#6EA6EA; --accent-fg:#0F141B;
+  --s1:#6EA6EA; --s2:#E8624F; --s3:#4FB582; --s4:#F0A04B; --s5:#B08AE6;
+  --s1-pale:#253A55; --s2-pale:#5C2C27;
+  --ref:#E5EBF2; --band:rgba(233,192,74,.22); --dim:#1F2833;
+  --gelb:#E9C04A; --gelb-bg:#2E2814; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;
+  font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:700}
+h2{font-size:1.15rem;font-weight:600}
+p{margin:0}
+.ol{text-decoration:overline;text-decoration-thickness:1.5px}
+header{display:flex;flex-direction:column;gap:8px;border-bottom:3px solid var(--accent);padding-bottom:16px}
+.eyebrow{font-family:var(--f-display);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.eyebrow a{color:inherit}
+.lead{color:var(--muted);max-width:68ch}
+.main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel,.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{gap:10px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:820px){.row2{grid-template-columns:minmax(0,1fr)}}
+.headrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sub,.hint{color:var(--muted);font-size:.9rem}
+.ctrl{display:flex;flex-direction:column;gap:6px}
+.ctrl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctrl-top label{font-weight:600}
+.smalllabel,.ctrl>label:not(.check){font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.num{display:flex;align-items:center;gap:4px;font-weight:700}
+.num input{width:4.8em;font:inherit;font-weight:700;text-align:right;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:9px 14px;font-weight:700}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btnrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.btnrow .btn{padding:8px 4px}
+.chip{border:1px solid var(--line);background:var(--hell);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:.9rem}
+.chip:hover{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--surface);color:var(--fg);padding:7px 6px;font-size:.9rem;line-height:1.25}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);font-weight:700}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.95rem}
+.check input{accent-color:var(--accent);margin-top:4px}
+.bignum{font-family:var(--f-display);font-size:2.4rem;font-weight:700;line-height:1;color:var(--accent)}
+canvas.chart{display:block;width:100%;height:280px}
+@media (max-width:640px){canvas.chart{height:230px}}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--muted)}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:18px;height:10px;border-radius:2px}
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:right}
+th{background:var(--hell);text-align:center}
+.result{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+.result .txt{flex:1;min-width:220px}
+.entdecken{background:var(--gelb-bg);border:1px solid var(--gelb);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.entdecken ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:10px;max-width:80ch}
+summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:.92rem}
+details p{margin-top:4px;font-size:.95rem}
+footer{color:var(--muted);font-size:.88rem}
+footer a{color:var(--accent)}
+[hidden]{display:none!important}
+
+/* Zusatz für die Analysis-Simulationen: keine automatische Großschreibung (sonst wird f zu F). */
+.smalllabel,.ctrl>label:not(.check){text-transform:none;letter-spacing:.02em;font-size:.9rem}
+canvas.plot{display:block;width:100%;height:330px;touch-action:none}
+canvas.plot.drag{cursor:grab}
+canvas.plot.small{height:240px}
+canvas.plot.tiny{height:190px}
+@media (max-width:640px){canvas.plot{height:260px}canvas.plot.small{height:200px}canvas.plot.tiny{height:170px}}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.val{background:var(--hell);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.val b{font-family:var(--f-display);font-size:1.2rem;overflow-wrap:anywhere}
+.val span{font-size:.85rem;color:var(--muted);font-weight:600}
+.state{font-family:var(--f-display);font-weight:600}
+.mono{font-family:var(--f-display);font-weight:600}
+
+#cv{height:400px}@media (max-width:640px){#cv{height:320px}}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{font-family:var(--f-display);font-weight:600;font-size:1.15rem;padding:14px 10px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);min-height:56px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.ok{border-color:var(--s3);background:color-mix(in srgb,var(--s3) 16%,var(--surface))}
+.opt.bad{border-color:var(--s2);background:color-mix(in srgb,var(--s2) 14%,var(--surface))}
+.opt:disabled{cursor:default}
+.fb{min-height:3em;font-size:1rem}
+.fb b{font-family:var(--f-display)}
+.score{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.score .bignum{font-size:2rem}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Potenzfunktionen · Simulation P2 · zu Modul 1 bis 4</span>
+    <h1>Graphen-Detektiv</h1>
+    <p class="lead">Ein Graph, vier Funktionsterme. Finde den passenden Term! Achte auf Symmetrie, auf den Punkt (1 | a), auf Asymptoten und darauf, wohin der Graph verschoben wurde.</p>
+  </header>
+
+  <div class="main">
+    <section class="panel" aria-label="Einstellungen und Punktestand">
+      <div class="ctrl"><span class="smalllabel">Stufe</span>
+        <div class="seg" role="group" aria-label="Stufe" style="flex-wrap:wrap">
+          <button data-st="1" aria-pressed="true">1<br><small>a·xⁿ</small></button>
+          <button data-st="2" aria-pressed="false">2<br><small>a·x⁻ⁿ</small></button>
+          <button data-st="3" aria-pressed="false">3<br><small>Wurzeln</small></button>
+          <button data-st="4" aria-pressed="false">4<br><small>verschoben</small></button>
+        </div>
+        <span class="hint" id="stHint"></span>
+      </div>
+      <div class="score">
+        <div><span class="smalllabel">richtig</span><div class="bignum" id="sR">0</div></div>
+        <div><span class="smalllabel">Versuche</span><div class="bignum" id="sV" style="color:var(--muted)">0</div></div>
+        <div><span class="smalllabel">Serie</span><div class="bignum" id="sS" style="color:var(--s4)">0</div></div>
+      </div>
+      <div class="btnrow" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <button class="btn ghost" id="tip">Tipp zeigen</button>
+        <button class="btn" id="next">Nächster Graph</button>
+      </div>
+      <button class="btn ghost" id="reset">Punktestand zurücksetzen</button>
+      <p class="hint">Bei einer falschen Wahl erscheint der Graph deines Terms gestrichelt in Rot. So siehst du, was anders ist.</p>
+    </section>
+
+    <section class="stack">
+      <div class="card">
+        <div class="headrow"><h2>Welcher Term gehört zum blauen Graphen?</h2><span class="sub" id="nr"></span></div>
+        <canvas id="cv" class="plot" aria-label="Graph einer Funktion"></canvas>
+        <div class="opts" id="opts"></div>
+        <p class="fb" id="fb" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="entdecken">
+    <h2>Entdecken</h2>
+    <ol>
+      <li>Spiele fünf Runden auf Stufe 1. Notiere, woran du am schnellsten erkennst, ob n gerade oder ungerade ist.
+        <details><summary>Lösungshinweis</summary><p>Gerade n: Beide Äste zeigen in dieselbe Richtung (beide nach oben oder beide nach unten), der Graph ist achsensymmetrisch. Ungerade n: Ein Ast oben, einer unten, punktsymmetrisch.</p></details></li>
+      <li>Wie bestimmst du a am schnellsten aus dem Graphen?
+        <details><summary>Lösungshinweis</summary><p>Lies den Funktionswert an der Stelle x = 1 ab. Weil 1ⁿ = 1 ist, gilt f(1) = a.</p></details></li>
+      <li>Stufe 2: Wie unterscheidest du x⁻¹ von x⁻² auf einen Blick?
+        <details><summary>Lösungshinweis</summary><p>x⁻² hat beide Äste oberhalb der x-Achse (gerade n), x⁻¹ hat einen Ast im I. und einen im III. Quadranten.</p></details></li>
+      <li>Stufe 4: Woran erkennst du c und d bei einer verschobenen Hyperbel? Und beim Graphen von √x?
+        <details><summary>Lösungshinweis</summary><p>Bei Hyperbeln liest man c an der senkrechten und d an der waagerechten Asymptote ab. Bei √x zeigt der Startpunkt (c | d), wohin der Graph verschoben wurde.</p></details></li>
+    </ol>
+  </section>
+
+  <footer>Gehört zu: Leitfaden „Potenzfunktionen“ (BG Klasse 11), Modul 1 bis 4. Die Seite speichert keine Daten. <a href="./" style="color:var(--accent)">Alle Simulationen</a></footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fN=n=>Math.round(n).toLocaleString("de-DE").replace(/\./g," ");
+const fD=(x,d)=>x.toFixed(d).replace(".",",");
+let C={};
+function readColors(){const cs=getComputedStyle(document.documentElement);
+  ["s1","s2","s3","s4","s5","s1-pale","s2-pale","ref","band","grid","muted","fg","surface","line","dim","accent","hell","gelb"].forEach(k=>C[k]=cs.getPropertyValue("--"+k).trim());}
+function onTheme(fn){readColors();const r=()=>{readColors();fn();};
+  const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener?mq.addEventListener("change",r):mq.addListener(r);
+  new MutationObserver(r).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  let t;window.addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(fn,80);});}
+function setupCanvas(cv){const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  ctx.font="13px "+getComputedStyle(document.body).fontFamily;return {ctx,w,h};}
+function segBind(attr,fn){const bs=document.querySelectorAll("[data-"+attr+"]");
+  bs.forEach(b=>b.addEventListener("click",()=>{bs.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));fn(b.dataset[attr]);}));}
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Binomial und Normal */
+function lnFact(n){let s=0;for(let i=2;i<=n;i++)s+=Math.log(i);return s;}
+function binomPMF(n,p){const a=new Float64Array(n+1);
+  if(p<=0){a[0]=1;return a;} if(p>=1){a[n]=1;return a;}
+  const lf=[0];for(let i=1;i<=n;i++)lf[i]=lf[i-1]+Math.log(i);
+  for(let k=0;k<=n;k++)a[k]=Math.exp(lf[n]-lf[k]-lf[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p));return a;}
+function erf(x){const t=1/(1+0.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;}
+function Phi(z){return 0.5*(1+erf(z/Math.SQRT2));}
+function invPhi(q){let lo=-10,hi=10;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<q)lo=m;else hi=m;}return (lo+hi)/2;}
+function randBinom(n,p){let k=0;for(let i=0;i<n;i++)if(Math.random()<p)k++;return k;}
+
+/* Zeichenhilfen für Funktionsgraphen (Analysis-Simulationen) */
+const fmt=(v,d=2)=>{if(!isFinite(v))return "–";const r=Math.abs(v)<0.5*Math.pow(10,-d)?0:v;return fD(r,d).replace("-","−");};
+const fmtS=(v,d=2)=>fmt(v,d).replace(/,?0+$/,"").replace(/,$/,"")||"0";   /* ohne Nullen am Ende */
+function niceStep(range,px){const raw=range/(px/55);const p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+const PIL=["","π/2","π","3π/2","2π","5π/2","3π"];
+/* Koordinatensystem zeichnen; gibt Umrechnungen zurück */
+function frame(cv,xr,yr,o={}){
+  const {ctx,w,h}=setupCanvas(cv);const L=o.L??34,R=10,T=10,B=24;
+  const X=x=>L+(x-xr[0])/(xr[1]-xr[0])*(w-L-R),Y=y=>T+(yr[1]-y)/(yr[1]-yr[0])*(h-T-B);
+  const Xi=px=>xr[0]+(px-L)/(w-L-R)*(xr[1]-xr[0]),Yi=py=>yr[1]-(py-T)/(h-T-B)*(yr[1]-yr[0]);
+  const ff=getComputedStyle(document.body).fontFamily;ctx.lineWidth=1;ctx.font="12px "+ff;
+  const sx=o.pi?Math.PI/2:(o.sx||niceStep(xr[1]-xr[0],w)),sy=o.sy||niceStep(yr[1]-yr[0],h);
+  ctx.strokeStyle=C.grid;
+  for(let gx=Math.ceil(xr[0]/sx-1e-9)*sx;gx<=xr[1]+1e-9;gx+=sx){ctx.beginPath();ctx.moveTo(X(gx),T);ctx.lineTo(X(gx),h-B);ctx.stroke();}
+  for(let gy=Math.ceil(yr[0]/sy-1e-9)*sy;gy<=yr[1]+1e-9;gy+=sy){ctx.beginPath();ctx.moveTo(L,Y(gy));ctx.lineTo(w-R,Y(gy));ctx.stroke();}
+  ctx.strokeStyle=C.fg;ctx.lineWidth=1.3;
+  const y0=Math.min(Math.max(Y(0),T),h-B),x0=Math.min(Math.max(X(0),L),w-R);
+  ctx.beginPath();ctx.moveTo(L,y0);ctx.lineTo(w-R,y0);ctx.moveTo(x0,T);ctx.lineTo(x0,h-B);ctx.stroke();
+  ctx.fillStyle=C.muted;ctx.textAlign="center";ctx.textBaseline="top";
+  const lab=v=>fD(+v.toFixed(4),Number.isInteger(+v.toFixed(4))?0:(Math.abs(v*10-Math.round(v*10))<1e-6?1:2)).replace("-","−");
+  for(let gx=Math.ceil(xr[0]/sx-1e-9)*sx;gx<=xr[1]+1e-9;gx+=sx){if(Math.abs(gx)<1e-9)continue;
+    const k=Math.round(gx/(Math.PI/2));const t=o.pi?(k>0?PIL[k]||"":k<0?"−"+(PIL[-k]||""):""):lab(gx);
+    ctx.fillText(t,X(gx),Math.min(y0+4,h-B+4));}
+  ctx.textAlign="right";ctx.textBaseline="middle";
+  for(let gy=Math.ceil(yr[0]/sy-1e-9)*sy;gy<=yr[1]+1e-9;gy+=sy){if(Math.abs(gy)<1e-9)continue;ctx.fillText(lab(gy),x0-4,Y(gy));}
+  if(o.xl||o.yl){ctx.fillStyle=C.fg;ctx.font="italic 600 13px "+ff;
+    if(o.xl){ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillText(o.xl,w-R-2,y0-3);}
+    if(o.yl){ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(o.yl,x0+5,T);}
+    ctx.font="12px "+ff;}
+  return {ctx,w,h,X,Y,Xi,Yi,L,R,T,B,xr,yr,ff,
+    clip(){ctx.save();ctx.beginPath();ctx.rect(L,T,w-L-R,h-T-B);ctx.clip();},unclip(){ctx.restore();}};
+}
+function curve(g,fn,col,lw,dash,xr){const {ctx,X,Y}=g;xr=xr||g.xr;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.beginPath();
+  const n=500,lim=(g.yr[1]-g.yr[0])*20;let pen=false;
+  for(let i=0;i<=n;i++){const x=xr[0]+(xr[1]-xr[0])*i/n,y=fn(x);
+    if(!isFinite(y)||Math.abs(y)>lim){pen=false;continue;}pen?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y));pen=true;}
+  ctx.stroke();ctx.setLineDash([]);}
+function line(g,x1,y1,x2,y2,col,lw,dash){const c=g.ctx;c.strokeStyle=col;c.lineWidth=lw||1.5;c.setLineDash(dash||[]);c.beginPath();c.moveTo(g.X(x1),g.Y(y1));c.lineTo(g.X(x2),g.Y(y2));c.stroke();c.setLineDash([]);}
+function dot(g,x,y,col,r=6,ring=true){const c=g.ctx;c.beginPath();c.arc(g.X(x),g.Y(y),r,0,2*Math.PI);c.fillStyle=col;c.fill();if(ring){c.lineWidth=2;c.strokeStyle=C.surface;c.stroke();}}
+function label(g,txt,x,y,col,dx=6,dy=-6,align="left",base="bottom"){const c=g.ctx;c.fillStyle=col;c.font="600 13px "+g.ff;c.textAlign=align;c.textBaseline=base;c.fillText(txt,g.X(x)+dx,g.Y(y)+dy);}
+/* numerische Hilfen */
+const dnum=(f,x,h=1e-4)=>(f(x+h)-f(x-h))/(2*h);
+const d2num=(f,x,h=1e-3)=>(f(x+h)-2*f(x)+f(x-h))/(h*h);
+function roots(fn,a,b,n=2000){const r=[];let px=a,py=fn(a);
+  for(let i=1;i<=n;i++){const x=a+(b-a)*i/n,y=fn(x);
+    if(py===0)r.push(px);else if(py*y<0){let lo=px,hi=x,fl=py;for(let k=0;k<60;k++){const m=(lo+hi)/2,fm=fn(m);if(fl*fm<=0)hi=m;else{lo=m;fl=fm;}}r.push((lo+hi)/2);}
+    px=x;py=y;}
+  return r.filter((v,i,arr)=>i===0||Math.abs(v-arr[i-1])>1e-6);}
+/* Ziehen auf einer Zeichenfläche: cb(x,y) in Koordinaten */
+function draggable(cv,getG,cb,down){let on=false;
+  const pos=e=>{const r=cv.getBoundingClientRect(),g=getG();return [g.Xi(e.clientX-r.left),g.Yi(e.clientY-r.top)];};
+  cv.addEventListener("pointerdown",e=>{if(down&&down(...pos(e))===false)return;on=true;cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";cb(...pos(e));});
+  cv.addEventListener("pointermove",e=>{if(on)cb(...pos(e));});
+  const up=()=>{on=false;cv.style.cursor="";};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);}
+
+/* Hilfen für die Potenzfunktionen-Simulationen */
+/* Potenz mit ganzzahligem oder gebrochenem Exponenten; Wurzeln nur für x ≥ 0 (wie im Buch) */
+function pw(x,e){if(Number.isInteger(e)){if(x===0&&e<0)return NaN;return Math.pow(x,e);}return x<0?NaN:Math.pow(x,e);}
+const SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻"};
+const sup=s=>String(s).split("").map(c=>SUP[c]||c).join("");
+/* Exponent als Text: 2 → "x²", -2 → "x⁻²", 0.5 → "√x" */
+function xPow(e,v="x"){if(Math.abs(e-0.5)<1e-9)return "√"+v;if(Math.abs(e-1/3)<1e-9)return "∛"+v;if(Math.abs(e-0.25)<1e-9)return "∜"+v;
+  if(!Number.isInteger(e)){const q=Math.round(1/e);return "⁵√".replace("⁵",sup(q))+v;}return e===1?v:v+sup(e);}
+/* Zahl ohne überflüssige Nullen, mit Komma und echtem Minus */
+const zs=(v,d=2)=>fmtS(v,d);
+/* Faktor vor einem Term: 1 → "", -1 → "−", 0,5 → "0,5·" */
+function fac(a,dot=true){if(Math.abs(a-1)<1e-9)return "";if(Math.abs(a+1)<1e-9)return "−";return zs(a)+(dot?"·":"");}
+/* x − c als Text */
+function xMinus(c,v="x"){if(Math.abs(c)<1e-9)return v;return c>0?v+" − "+zs(c):v+" + "+zs(-c);}
+function plusD(d){if(Math.abs(d)<1e-9)return "";return d>0?" + "+zs(d):" − "+zs(-d);}
+/* Graph zeichnen, der an Polstellen unterbrochen wird (Hyperbeln) */
+function curveP(g,fn,col,lw,dash,poles=[],xr){xr=xr||g.xr;const {ctx,X,Y}=g;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);
+  const n=900,lim=(g.yr[1]-g.yr[0])*6;let pen=false,px=null;ctx.beginPath();
+  for(let i=0;i<=n;i++){const x=xr[0]+(xr[1]-xr[0])*i/n,y=fn(x);
+    if(px!==null&&poles.some(p=>(px-p)*(x-p)<=0))pen=false;
+    const prevNaN=px!==null&&!isFinite(fn(px));const ox=px;px=x;if(!isFinite(y)||Math.abs(y)>lim){pen=false;continue;}
+    if(!pen&&prevNaN){let lo=ox,hi=x;for(let k=0;k<40;k++){const m=(lo+hi)/2;if(isFinite(fn(m)))hi=m;else lo=m;}ctx.moveTo(X(hi),Y(fn(hi)));pen=true;}
+    pen?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y));pen=true;}
+  ctx.stroke();ctx.setLineDash([]);}
+function vline(g,x,col,dash=[6,5],lw=1.4){line(g,x,g.yr[0],x,g.yr[1],col,lw,dash);}
+function hline(g,y,col,dash=[6,5],lw=1.4){line(g,g.xr[0],y,g.xr[1],y,col,lw,dash);}
+/* y-Bereich so wählen, dass eine Einheit in x und y gleich lang ist */
+function equalY(cv,xr,yc,o={}){const w=cv.clientWidth,h=cv.clientHeight,L=o.L??34;const ux=(w-L-10)/(xr[1]-xr[0]);const span=(h-34)/ux;return [yc-span/2,yc+span/2];}
+
+{
+const HINT={"1":"f(x) = a·xⁿ mit n = 1 bis 5","2":"f(x) = a·x⁻ⁿ mit n = 1 bis 3","3":"Wurzelfunktionen gemischt mit Potenzfunktionen","4":"g(x) = a·f(x − c) + d"};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+/* Eine Aufgabe ist {a,e,c,d}: f(x) = a·(x−c)^e + d */
+const mk=(a,e,c=0,d=0)=>({a,e,c,d});
+const fn=t=>x=>t.a*pw(x-t.c,t.e)+t.d;
+function txt(t){
+  const base=xPow(t.e,"x");let core;
+  if(t.c===0)core=base;
+  else{const inner="("+xMinus(t.c)+")";
+    if(Math.abs(t.e-0.5)<1e-9)core="√"+inner;
+    else if(t.e<0){core=null;}
+    else core=inner+sup(t.e);}
+  if(t.e<0){ // Hyperbeln als Bruch schreiben
+    const den=(t.c===0?"x":"("+xMinus(t.c)+")")+(t.e===-1?"":sup(-t.e));
+    const num=zs(Math.abs(t.a));const sg=t.a<0?"−":"";
+    return "f(x) = "+sg+num+"/"+den+plusD(t.d);}
+  return "f(x) = "+fac(t.a)+core+plusD(t.d);}
+const same=(p,q)=>Math.abs(p.a-q.a)<1e-9&&Math.abs(p.e-q.e)<1e-9&&p.c===q.c&&p.d===q.d;
+function gen(stufe){
+  let T,alts=[];
+  if(stufe===1){const n=rnd([1,2,3,4,5]),a=rnd([1,-1,2,-2,0.5,-0.5]);T=mk(a,n);
+    alts=[mk(-a,n),mk(a,n%2?n+1:n+1),mk(a,n===1?2:n-1),mk(-a,n+1),mk(a*2===4?1:a*2,n),mk(a/2,n)];}
+  else if(stufe===2){const n=rnd([1,2,3]),a=rnd([1,-1,2,-2,0.5]);T=mk(a,-n);
+    alts=[mk(-a,-n),mk(a,n===1?-2:-(n%2?n+1:n-1)),mk(a,n),mk(-a,n===1?-2:-1),mk(2*a,-n),mk(a,-(n===3?1:n+1))];}
+  else if(stufe===3){const k=rnd([0,1,2,3]);
+    if(k===0){T=mk(1,0.5);alts=[mk(1,1/3),mk(-1,0.5),mk(1,2),mk(1,-1),mk(2,0.5)];}
+    else if(k===1){T=mk(1,1/3);alts=[mk(1,0.5),mk(1,3),mk(-1,1/3),mk(1,0.25)];}
+    else if(k===2){const a=rnd([2,-1,-2,0.5]);T=mk(a,0.5);alts=[mk(-a,0.5),mk(a,2),mk(a,1/3),mk(1,0.5)];}
+    else{T=mk(rnd([1,0.5]),2);alts=[mk(1,0.5),mk(T.a,-2),mk(T.a,3),mk(-T.a,2)];}}
+  else{const base=rnd([2,3,-1,-2,0.5]);const c=rnd([-2,-1,1,2]),d=rnd([-2,-1,0,1,2]),a=rnd([1,1,-1,2,0.5]);
+    T=mk(a,base,c,d);
+    alts=[mk(a,base,-c,d),mk(a,base,c,-d===d?d+1:-d),mk(-a,base,c,d),mk(a,base,-c,-d===d?d-1:-d),mk(a,base,d===0?c+1:d,d===0?0:c)];}
+  alts=alts.filter(q=>!same(q,T)&&isFinite(q.a)&&q.a!==0);
+  const uniq=[];for(const q of shuffle(alts))if(!uniq.some(u=>same(u,q))&&txt(q)!==txt(T))uniq.push(q);
+  return {T,opts:shuffle([T,...uniq.slice(0,3)])};}
+const st={stufe:1,R:0,V:0,S:0,q:null,wrong:[],done:false,tip:false};
+let g=null;
+function view(){const t=st.q.T;const xr=[-4.2,4.2];return {xr,yr:[-4.2,4.2]};}
+function draw(){
+  const {xr,yr}=view();g=frame($("cv"),xr,yr,{sx:1,sy:1});const t=st.q.T;
+  const poles=t.e<0?[t.c]:[];
+  g.clip();
+  if(st.tip||st.done){
+    if(t.e<0){vline(g,t.c,C.s4);hline(g,t.d,C.s4);}
+    else if(t.c!==0||t.d!==0){vline(g,t.c,C.s4+"88",[3,4],1);hline(g,t.d,C.s4+"88",[3,4],1);}}
+  st.wrong.forEach(w=>curveP(g,fn(w),C.s2,2.2,[7,5],w.e<0?[w.c]:[]));
+  curveP(g,fn(t),C.s1,3.2,[],poles);
+  g.unclip();
+  if(st.tip||st.done){const px=t.c+1,py=t.a+t.d;dot(g,px,py,C.s4,6);label(g,"("+zs(px)+" | "+zs(py)+")",px,py,C.s4,8,-6);
+    if(t.e>0){dot(g,t.c,t.d,C.s4,5);}}
+}
+function render(){
+  $("sR").textContent=st.R;$("sV").textContent=st.V;$("sS").textContent=st.S;
+  const box=$("opts");box.innerHTML="";
+  st.q.opts.forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=txt(o);
+    if(st.done&&same(o,st.q.T))b.classList.add("ok");
+    if(st.wrong.some(w=>same(w,o)))b.classList.add("bad");
+    b.disabled=st.done||st.wrong.some(w=>same(w,o));
+    b.addEventListener("click",()=>pick(o));box.appendChild(b);});
+  draw();}
+function explain(t){
+  if(t.c!==0||t.d!==0){const base=t.e<0?"Hyperbel":Math.abs(t.e-0.5)<1e-9?"Wurzelgraph":"Graph von "+xPow(t.e);
+    return base+": um "+zs(Math.abs(t.c))+" nach "+(t.c>0?"rechts":"links")+(t.d?" und um "+zs(Math.abs(t.d))+" nach "+(t.d>0?"oben":"unten"):"")+" verschoben"+(t.a<0?", an der x-Achse gespiegelt":"")+(Math.abs(Math.abs(t.a)-1)>1e-9?", Faktor "+zs(Math.abs(t.a)):"")+".";}
+  const p="Der Graph geht durch (1 | "+zs(t.a)+"), also a = "+zs(t.a)+". ";
+  if(!Number.isInteger(t.e))return p+"Er existiert nur für x ≥ 0: eine Wurzelfunktion.";
+  const sym=Math.abs(t.e)%2===0?"achsensymmetrisch zur y-Achse, also n gerade":"punktsymmetrisch zum Ursprung, also n ungerade";
+  return p+"Er ist "+sym+(t.e<0?", mit Definitionslücke bei x = 0.":".");}
+function pick(o){if(st.done)return;st.V++;
+  if(same(o,st.q.T)){st.R++;st.S++;st.done=true;$("fb").innerHTML="<b style=\"color:var(--s3)\">Richtig!</b> "+explain(st.q.T);}
+  else{st.S=0;st.wrong.push(o);$("fb").innerHTML="<b style=\"color:var(--s2)\">Leider nicht.</b> Dein Term gehört zum rot gestrichelten Graphen. Versuche es noch einmal.";}
+  render();}
+function neu(){st.q=gen(st.stufe);st.wrong=[];st.done=false;st.tip=false;$("fb").textContent="";$("nr").textContent="Stufe "+st.stufe;render();}
+segBind("st",v=>{st.stufe=+v;$("stHint").textContent=HINT[v];neu();});
+$("next").addEventListener("click",neu);
+$("tip").addEventListener("click",()=>{st.tip=true;const t=st.q.T;
+  $("fb").textContent=t.e<0?"Tipp: Die orangefarbenen Linien sind die Asymptoten. Der markierte Punkt liegt eine Einheit rechts von der senkrechten Asymptote.":
+    (t.c||t.d)?"Tipp: Der markierte Punkt (c | d) zeigt, wohin der Ursprung verschoben wurde. Der zweite Punkt liegt bei x = c + 1.":"Tipp: Lies f(1) ab, das ist a. Achte auf die Symmetrie.";draw();});
+$("reset").addEventListener("click",()=>{st.R=st.V=st.S=0;neu();});
+$("stHint").textContent=HINT["1"];
+onTheme(draw);neu();
+}
+</script>
