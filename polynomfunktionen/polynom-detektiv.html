@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>Graphen-Detektiv: Polynome</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+  --bg:#F4F7FB; --surface:#FFFFFF; --hell:#EAF1FA; --fg:#18212E; --muted:#596476; --line:#D6DFEA; --grid:#E6ECF3;
+  --accent:#1F5FA8; --accent-fg:#FFFFFF;
+  --s1:#1F5FA8; --s2:#C0392B; --s3:#2E8B57; --s4:#E07B18; --s5:#7B4BB7;
+  --s1-pale:#C6D6EC; --s2-pale:#F0C6C0;
+  --ref:#18212E; --band:rgba(242,194,48,.30); --dim:#E3E8EF;
+  --gelb:#F2C230; --gelb-bg:#FDF4D6;
+  --f-display:"Lexend","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F141B; --surface:#171F2A; --hell:#1C2836; --fg:#E5EBF2; --muted:#9BA7B8; --line:#2B3747; --grid:#222C39;
+  --accent:#6EA6EA; --accent-fg:#0F141B;
+  --s1:#6EA6EA; --s2:#E8624F; --s3:#4FB582; --s4:#F0A04B; --s5:#B08AE6;
+  --s1-pale:#253A55; --s2-pale:#5C2C27;
+  --ref:#E5EBF2; --band:rgba(233,192,74,.22); --dim:#1F2833;
+  --gelb:#E9C04A; --gelb-bg:#2E2814; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F141B; --surface:#171F2A; --hell:#1C2836; --fg:#E5EBF2; --muted:#9BA7B8; --line:#2B3747; --grid:#222C39;
+  --accent:#6EA6EA; --accent-fg:#0F141B;
+  --s1:#6EA6EA; --s2:#E8624F; --s3:#4FB582; --s4:#F0A04B; --s5:#B08AE6;
+  --s1-pale:#253A55; --s2-pale:#5C2C27;
+  --ref:#E5EBF2; --band:rgba(233,192,74,.22); --dim:#1F2833;
+  --gelb:#E9C04A; --gelb-bg:#2E2814; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;
+  font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:700}
+h2{font-size:1.15rem;font-weight:600}
+p{margin:0}
+.ol{text-decoration:overline;text-decoration-thickness:1.5px}
+header{display:flex;flex-direction:column;gap:8px;border-bottom:3px solid var(--accent);padding-bottom:16px}
+.eyebrow{font-family:var(--f-display);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.eyebrow a{color:inherit}
+.lead{color:var(--muted);max-width:68ch}
+.main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel,.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{gap:10px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:820px){.row2{grid-template-columns:minmax(0,1fr)}}
+.headrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sub,.hint{color:var(--muted);font-size:.9rem}
+.ctrl{display:flex;flex-direction:column;gap:6px}
+.ctrl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctrl-top label{font-weight:600}
+.smalllabel,.ctrl>label:not(.check){font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.num{display:flex;align-items:center;gap:4px;font-weight:700}
+.num input{width:4.8em;font:inherit;font-weight:700;text-align:right;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:9px 14px;font-weight:700}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btnrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.btnrow .btn{padding:8px 4px}
+.chip{border:1px solid var(--line);background:var(--hell);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:.9rem}
+.chip:hover{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--surface);color:var(--fg);padding:7px 6px;font-size:.9rem;line-height:1.25}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);font-weight:700}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:.95rem}
+.check input{accent-color:var(--accent);margin-top:4px}
+.bignum{font-family:var(--f-display);font-size:2.4rem;font-weight:700;line-height:1;color:var(--accent)}
+canvas.chart{display:block;width:100%;height:280px}
+@media (max-width:640px){canvas.chart{height:230px}}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--muted)}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:18px;height:10px;border-radius:2px}
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:right}
+th{background:var(--hell);text-align:center}
+.result{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+.result .txt{flex:1;min-width:220px}
+.entdecken{background:var(--gelb-bg);border:1px solid var(--gelb);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.entdecken ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:10px;max-width:80ch}
+summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:.92rem}
+details p{margin-top:4px;font-size:.95rem}
+footer{color:var(--muted);font-size:.88rem}
+footer a{color:var(--accent)}
+[hidden]{display:none!important}
+
+/* Zusatz für die Analysis-Simulationen: keine automatische Großschreibung (sonst wird f zu F). */
+.smalllabel,.ctrl>label:not(.check){text-transform:none;letter-spacing:.02em;font-size:.9rem}
+canvas.plot{display:block;width:100%;height:330px;touch-action:none}
+canvas.plot.drag{cursor:grab}
+canvas.plot.small{height:240px}
+canvas.plot.tiny{height:190px}
+@media (max-width:640px){canvas.plot{height:260px}canvas.plot.small{height:200px}canvas.plot.tiny{height:170px}}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.val{background:var(--hell);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.val b{font-family:var(--f-display);font-size:1.2rem;overflow-wrap:anywhere}
+.val span{font-size:.85rem;color:var(--muted);font-weight:600}
+.state{font-family:var(--f-display);font-weight:600}
+.mono{font-family:var(--f-display);font-weight:600}
+
+#cv{height:400px}@media (max-width:640px){#cv{height:320px}}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{font-family:var(--f-display);font-weight:600;font-size:1.05rem;padding:14px 10px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);min-height:56px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.ok{border-color:var(--s3);background:color-mix(in srgb,var(--s3) 16%,var(--surface))}
+.opt.bad{border-color:var(--s2);background:color-mix(in srgb,var(--s2) 14%,var(--surface))}
+.opt:disabled{cursor:default}
+.fb{min-height:3em;font-size:1rem}
+.fb b{font-family:var(--f-display)}
+.score{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.score .bignum{font-size:2rem}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Polynomfunktionen · Simulation G2 · zu Modul 1 bis 4</span>
+    <h1>Graphen-Detektiv: Polynome</h1>
+    <p class="lead">Ein Graph, vier Funktionsterme. Finde den passenden Term! Achte auf das globale Verhalten, die Symmetrie, den Schnittpunkt mit der y-Achse und darauf, ob der Graph die x-Achse schneidet oder berührt.</p>
+  </header>
+
+  <div class="main">
+    <section class="panel" aria-label="Einstellungen und Punktestand">
+      <div class="ctrl"><span class="smalllabel">Stufe</span>
+        <div class="seg" role="group" aria-label="Stufe" style="flex-wrap:wrap">
+          <button data-st="1" aria-pressed="true">1<br><small>global</small></button>
+          <button data-st="2" aria-pressed="false">2<br><small>Symmetrie</small></button>
+          <button data-st="3" aria-pressed="false">3<br><small>Nullstellen</small></button>
+          <button data-st="4" aria-pressed="false">4<br><small>mehrfach</small></button>
+        </div>
+        <span class="hint" id="stHint"></span>
+      </div>
+      <div class="score">
+        <div><span class="smalllabel">richtig</span><div class="bignum" id="sR">0</div></div>
+        <div><span class="smalllabel">Versuche</span><div class="bignum" id="sV" style="color:var(--muted)">0</div></div>
+        <div><span class="smalllabel">Serie</span><div class="bignum" id="sS" style="color:var(--s4)">0</div></div>
+      </div>
+      <div class="btnrow" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <button class="btn ghost" id="tip">Tipp zeigen</button>
+        <button class="btn" id="next">Nächster Graph</button>
+      </div>
+      <button class="btn ghost" id="reset">Punktestand zurücksetzen</button>
+      <p class="hint">Bei einer falschen Wahl erscheint der Graph deines Terms gestrichelt in Rot. So siehst du, was anders ist.</p>
+    </section>
+
+    <section class="stack">
+      <div class="card">
+        <div class="headrow"><h2>Welcher Term gehört zum blauen Graphen?</h2><span class="sub" id="nr"></span></div>
+        <canvas id="cv" class="plot" aria-label="Graph einer Polynomfunktion"></canvas>
+        <div class="opts" id="opts"></div>
+        <p class="fb" id="fb" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="entdecken">
+    <h2>Entdecken</h2>
+    <ol>
+      <li>Stufe 1: Welche zwei Dinge schaust du dir am Term zuerst an, um den passenden Graphen zu finden?
+        <details><summary>Lösungshinweis</summary><p>Den Grad (gerade oder ungerade) und das Vorzeichen des Koeffizienten vor der höchsten Potenz. Damit kennst du das globale Verhalten. Bleiben zwei Terme übrig, hilft der Schnittpunkt mit der y-Achse (das Absolutglied).</p></details></li>
+      <li>Stufe 2: Wie erkennst du am Graphen, ob nur gerade oder nur ungerade Exponenten vorkommen?
+        <details><summary>Lösungshinweis</summary><p>Spiegelbild an der y-Achse: nur gerade Exponenten. Spiegelbild am Ursprung (Graph geht durch (0 | 0)): nur ungerade Exponenten.</p></details></li>
+      <li>Stufe 3: Der Graph schneidet die x-Achse bei −2. Welcher Linearfaktor muss dann im Term stehen?
+        <details><summary>Lösungshinweis</summary><p>(x + 2), denn x = −2 macht diesen Faktor null. Vorsicht beim Vorzeichen!</p></details></li>
+      <li>Stufe 4: Woran erkennst du eine doppelte, woran eine dreifache Nullstelle?
+        <details><summary>Lösungshinweis</summary><p>Doppelt: Der Graph berührt die x-Achse wie eine Parabel (kein Vorzeichenwechsel). Dreifach: Er schneidet, ist dort aber ganz flach wie x³.</p></details></li>
+    </ol>
+  </section>
+
+  <footer>Gehört zu: Leitfaden „Polynomfunktionen“ (BG Klasse 11), Modul 1 bis 4. Die Seite speichert keine Daten. <a href="./" style="color:var(--accent)">Alle Simulationen</a>
+</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fN=n=>Math.round(n).toLocaleString("de-DE").replace(/\./g," ");
+const fD=(x,d)=>x.toFixed(d).replace(".",",");
+let C={};
+function readColors(){const cs=getComputedStyle(document.documentElement);
+  ["s1","s2","s3","s4","s5","s1-pale","s2-pale","ref","band","grid","muted","fg","surface","line","dim","accent","hell","gelb"].forEach(k=>C[k]=cs.getPropertyValue("--"+k).trim());}
+function onTheme(fn){readColors();const r=()=>{readColors();fn();};
+  const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener?mq.addEventListener("change",r):mq.addListener(r);
+  new MutationObserver(r).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  let t;window.addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(fn,80);});}
+function setupCanvas(cv){const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  ctx.font="13px "+getComputedStyle(document.body).fontFamily;return {ctx,w,h};}
+function segBind(attr,fn){const bs=document.querySelectorAll("[data-"+attr+"]");
+  bs.forEach(b=>b.addEventListener("click",()=>{bs.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));fn(b.dataset[attr]);}));}
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Binomial und Normal */
+function lnFact(n){let s=0;for(let i=2;i<=n;i++)s+=Math.log(i);return s;}
+function binomPMF(n,p){const a=new Float64Array(n+1);
+  if(p<=0){a[0]=1;return a;} if(p>=1){a[n]=1;return a;}
+  const lf=[0];for(let i=1;i<=n;i++)lf[i]=lf[i-1]+Math.log(i);
+  for(let k=0;k<=n;k++)a[k]=Math.exp(lf[n]-lf[k]-lf[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p));return a;}
+function erf(x){const t=1/(1+0.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;}
+function Phi(z){return 0.5*(1+erf(z/Math.SQRT2));}
+function invPhi(q){let lo=-10,hi=10;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<q)lo=m;else hi=m;}return (lo+hi)/2;}
+function randBinom(n,p){let k=0;for(let i=0;i<n;i++)if(Math.random()<p)k++;return k;}
+
+/* Zeichenhilfen für Funktionsgraphen (Analysis-Simulationen) */
+const fmt=(v,d=2)=>{if(!isFinite(v))return "–";const r=Math.abs(v)<0.5*Math.pow(10,-d)?0:v;return fD(r,d).replace("-","−");};
+const fmtS=(v,d=2)=>fmt(v,d).replace(/,?0+$/,"").replace(/,$/,"")||"0";   /* ohne Nullen am Ende */
+function niceStep(range,px){const raw=range/(px/55);const p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+const PIL=["","π/2","π","3π/2","2π","5π/2","3π"];
+/* Koordinatensystem zeichnen; gibt Umrechnungen zurück */
+function frame(cv,xr,yr,o={}){
+  const {ctx,w,h}=setupCanvas(cv);const L=o.L??34,R=10,T=10,B=24;
+  const X=x=>L+(x-xr[0])/(xr[1]-xr[0])*(w-L-R),Y=y=>T+(yr[1]-y)/(yr[1]-yr[0])*(h-T-B);
+  const Xi=px=>xr[0]+(px-L)/(w-L-R)*(xr[1]-xr[0]),Yi=py=>yr[1]-(py-T)/(h-T-B)*(yr[1]-yr[0]);
+  const ff=getComputedStyle(document.body).fontFamily;ctx.lineWidth=1;ctx.font="12px "+ff;
+  const sx=o.pi?Math.PI/2:(o.sx||niceStep(xr[1]-xr[0],w)),sy=o.sy||niceStep(yr[1]-yr[0],h);
+  ctx.strokeStyle=C.grid;
+  for(let gx=Math.ceil(xr[0]/sx-1e-9)*sx;gx<=xr[1]+1e-9;gx+=sx){ctx.beginPath();ctx.moveTo(X(gx),T);ctx.lineTo(X(gx),h-B);ctx.stroke();}
+  for(let gy=Math.ceil(yr[0]/sy-1e-9)*sy;gy<=yr[1]+1e-9;gy+=sy){ctx.beginPath();ctx.moveTo(L,Y(gy));ctx.lineTo(w-R,Y(gy));ctx.stroke();}
+  ctx.strokeStyle=C.fg;ctx.lineWidth=1.3;
+  const y0=Math.min(Math.max(Y(0),T),h-B),x0=Math.min(Math.max(X(0),L),w-R);
+  ctx.beginPath();ctx.moveTo(L,y0);ctx.lineTo(w-R,y0);ctx.moveTo(x0,T);ctx.lineTo(x0,h-B);ctx.stroke();
+  ctx.fillStyle=C.muted;ctx.textAlign="center";ctx.textBaseline="top";
+  const lab=v=>fD(+v.toFixed(4),Number.isInteger(+v.toFixed(4))?0:(Math.abs(v*10-Math.round(v*10))<1e-6?1:2)).replace("-","−");
+  for(let gx=Math.ceil(xr[0]/sx-1e-9)*sx;gx<=xr[1]+1e-9;gx+=sx){if(Math.abs(gx)<1e-9)continue;
+    const k=Math.round(gx/(Math.PI/2));const t=o.pi?(k>0?PIL[k]||"":k<0?"−"+(PIL[-k]||""):""):lab(gx);
+    ctx.fillText(t,X(gx),Math.min(y0+4,h-B+4));}
+  ctx.textAlign="right";ctx.textBaseline="middle";
+  for(let gy=Math.ceil(yr[0]/sy-1e-9)*sy;gy<=yr[1]+1e-9;gy+=sy){if(Math.abs(gy)<1e-9)continue;ctx.fillText(lab(gy),x0-4,Y(gy));}
+  if(o.xl||o.yl){ctx.fillStyle=C.fg;ctx.font="italic 600 13px "+ff;
+    if(o.xl){ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillText(o.xl,w-R-2,y0-3);}
+    if(o.yl){ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(o.yl,x0+5,T);}
+    ctx.font="12px "+ff;}
+  return {ctx,w,h,X,Y,Xi,Yi,L,R,T,B,xr,yr,ff,
+    clip(){ctx.save();ctx.beginPath();ctx.rect(L,T,w-L-R,h-T-B);ctx.clip();},unclip(){ctx.restore();}};
+}
+function curve(g,fn,col,lw,dash,xr){const {ctx,X,Y}=g;xr=xr||g.xr;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.beginPath();
+  const n=500,lim=(g.yr[1]-g.yr[0])*20;let pen=false;
+  for(let i=0;i<=n;i++){const x=xr[0]+(xr[1]-xr[0])*i/n,y=fn(x);
+    if(!isFinite(y)||Math.abs(y)>lim){pen=false;continue;}pen?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y));pen=true;}
+  ctx.stroke();ctx.setLineDash([]);}
+function line(g,x1,y1,x2,y2,col,lw,dash){const c=g.ctx;c.strokeStyle=col;c.lineWidth=lw||1.5;c.setLineDash(dash||[]);c.beginPath();c.moveTo(g.X(x1),g.Y(y1));c.lineTo(g.X(x2),g.Y(y2));c.stroke();c.setLineDash([]);}
+function dot(g,x,y,col,r=6,ring=true){const c=g.ctx;c.beginPath();c.arc(g.X(x),g.Y(y),r,0,2*Math.PI);c.fillStyle=col;c.fill();if(ring){c.lineWidth=2;c.strokeStyle=C.surface;c.stroke();}}
+function label(g,txt,x,y,col,dx=6,dy=-6,align="left",base="bottom"){const c=g.ctx;c.fillStyle=col;c.font="600 13px "+g.ff;c.textAlign=align;c.textBaseline=base;c.fillText(txt,g.X(x)+dx,g.Y(y)+dy);}
+/* numerische Hilfen */
+const dnum=(f,x,h=1e-4)=>(f(x+h)-f(x-h))/(2*h);
+const d2num=(f,x,h=1e-3)=>(f(x+h)-2*f(x)+f(x-h))/(h*h);
+function roots(fn,a,b,n=2000){const r=[];let px=a,py=fn(a);
+  for(let i=1;i<=n;i++){const x=a+(b-a)*i/n,y=fn(x);
+    if(py===0)r.push(px);else if(py*y<0){let lo=px,hi=x,fl=py;for(let k=0;k<60;k++){const m=(lo+hi)/2,fm=fn(m);if(fl*fm<=0)hi=m;else{lo=m;fl=fm;}}r.push((lo+hi)/2);}
+    px=x;py=y;}
+  return r.filter((v,i,arr)=>i===0||Math.abs(v-arr[i-1])>1e-6);}
+/* Ziehen auf einer Zeichenfläche: cb(x,y) in Koordinaten */
+function draggable(cv,getG,cb,down){let on=false;
+  const pos=e=>{const r=cv.getBoundingClientRect(),g=getG();return [g.Xi(e.clientX-r.left),g.Yi(e.clientY-r.top)];};
+  cv.addEventListener("pointerdown",e=>{if(down&&down(...pos(e))===false)return;on=true;cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";cb(...pos(e));});
+  cv.addEventListener("pointermove",e=>{if(on)cb(...pos(e));});
+  const up=()=>{on=false;cv.style.cursor="";};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);}
+
+/* Hilfen für die Polynomfunktionen-Simulationen */
+const SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻"};
+const sup=s=>String(s).split("").map(c=>SUP[c]||c).join("");
+const zs=(v,d=2)=>fmtS(v,d);
+/* Koeffizienten c[0]=a0 … c[n]=an */
+const pEval=(c,x)=>{let y=0;for(let i=c.length-1;i>=0;i--)y=y*x+c[i];return y;};
+const pDeg=c=>{for(let i=c.length-1;i>=0;i--)if(Math.abs(c[i])>1e-12)return i;return -1;};
+const pMul=(p,q)=>{const r=new Array(p.length+q.length-1).fill(0);p.forEach((a,i)=>q.forEach((b,j)=>r[i+j]+=a*b));return r;};
+/* Produktform a·(x−r1)^k1·… → Koeffizienten */
+function pFromRoots(a,roots){let c=[a];roots.forEach(r=>{for(let k=0;k<(r.k||1);k++)c=pMul(c,[-r.x,1]);});return c;}
+/* Polynom als Text: 0,5x³ − 2x + 1 */
+function pTxt(c,v="x"){const d=pDeg(c);if(d<0)return "0";let s="";
+  for(let i=d;i>=0;i--){const a=c[i];if(Math.abs(a)<1e-12)continue;const neg=a<0,abs=Math.abs(a);
+    const num=(Math.abs(abs-1)<1e-12&&i>0)?"":zs(abs,3);const pot=i===0?"":i===1?v:v+sup(i);
+    s+=(s===""?(neg?"−":""):(neg?" − ":" + "))+num+pot;}
+  return s;}
+/* (x − r) als Text */
+function linF(r,v="x"){if(Math.abs(r)<1e-12)return v;return "("+v+(r>0?" − ":" + ")+zs(Math.abs(r),2)+")";}
+function factTxt(a,roots,v="x"){const sorted=[...roots].sort((p,q)=>p.x-q.x);
+  let s=Math.abs(a-1)<1e-12?"":Math.abs(a+1)<1e-12?"−":zs(a,3);
+  const parts=sorted.map(r=>{const f=linF(r.x,v);const k=r.k||1;return k===1?f:(f===v?v+sup(k):f+sup(k));});
+  // x vor die Klammern
+  const xs=parts.filter(p=>p.startsWith(v)),rest=parts.filter(p=>!p.startsWith(v));
+  return s+(s&&s!=="−"&&xs.length?"·":"")+xs.join("·")+rest.join("");}
+/* globales Verhalten als Text */
+function globalTxt(c){const n=pDeg(c);if(n<1)return "konstant";const an=c[n],ev=n%2===0;
+  if(ev)return an>0?"von links oben nach rechts oben":"von links unten nach rechts unten";
+  return an>0?"von links unten nach rechts oben":"von links oben nach rechts unten";}
+function globalArrows(c){const n=pDeg(c);if(n<1)return "";const an=c[n],ev=n%2===0;
+  const r=an>0?"+∞":"−∞",l=ev?r:(an>0?"−∞":"+∞");
+  return "x → −∞: f(x) → "+l+"   ·   x → +∞: f(x) → "+r;}
+function symTxt(c){const n=pDeg(c);if(n<0)return "–";let ev=false,od=false;
+  for(let i=0;i<=n;i++)if(Math.abs(c[i])>1e-12){if(i%2)od=true;else ev=true;}
+  if(ev&&!od)return "achsensymmetrisch zur y-Achse";if(od&&!ev)return "punktsymmetrisch zum Ursprung";return "keine (gerade und ungerade Exponenten)";}
+function vline(g,x,col,dash=[6,5],lw=1.4){line(g,x,g.yr[0],x,g.yr[1],col,lw,dash);}
+function hline(g,y,col,dash=[6,5],lw=1.4){line(g,g.xr[0],y,g.xr[1],y,col,lw,dash);}
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+/* y-Bereich so wählen, dass eine Einheit in x und y gleich lang ist */
+function equalY(cv,xr,yc,o={}){const w=cv.clientWidth,h=cv.clientHeight,L=o.L??34;const ux=(w-L-10)/(xr[1]-xr[0]);const span=(h-34)/ux;return [yc-span/2,yc+span/2];}
+
+{
+const HINT={"1":"Terme ausmultipliziert, Grad 2 bis 5","2":"achsen- oder punktsymmetrisch?","3":"Produktform mit einfachen Nullstellen","4":"Produktform mit Vielfachheiten"};
+/* Eine Option ist {c:Koeffizienten, txt:Text} */
+const opt=(c,txt)=>({c,txt:txt||("f(x) = "+pTxt(c))});
+const fopt=(a,roots)=>opt(pFromRoots(a,roots),"f(x) = "+factTxt(a,roots));
+const same=(p,q)=>p.txt===q.txt;
+const range=(lo,hi)=>{const r=[];for(let i=lo;i<=hi;i++)r.push(i);return r;};
+function distinctRoots(k){return shuffle(range(-3,3)).slice(0,k);}
+function gen(s){
+  let T,alts=[];
+  if(s===1){const n=rnd([2,3,3,4,4,5]);const a=rnd([0.5,-0.5,0.25,-0.25,1,-1]);
+    const rs=distinctRoots(n).map(x=>({x,k:1}));
+    const c=pFromRoots(a,rs).map(v=>Math.round(v*1000)/1000);T=opt(c);
+    const neg=c.map(v=>-v);
+    const up=[...c.slice(0,n),0,c[n]];          // höchste Potenz um eins höher
+    const dn=n>2?[...c.slice(0,n-1),c[n]]:[c[0],0,0,c[n]];
+    const sh=c.map((v,i)=>i===0?v+rnd([2,-2]):v);
+    alts=[opt(neg),opt(up),opt(dn),opt(sh)];}
+  else if(s===2){const ev=Math.random()<0.5;
+    const E=[[0,-1,0.25],[1,2,-0.5],[1,-2,0.5],[2,1,-0.25],[0,-3,1],[-1,2.5,-0.5],[3,-2,0.25]];
+    const O=[[-2,0.5],[1.5,-0.25],[-3,1],[2,-0.5],[-1,0,0.2],[2,-1.5,0.2]];
+    if(ev){const [c0,c2,c4]=rnd(E);const c=[c0,0,c2,0,c4];T=opt(c);
+      alts=[opt([c0,1,c2,0,c4]),opt([0,c2,0,c4]),opt([c0,0,c2,c4]),opt([-c0,0,-c2,0,-c4])];}
+    else{const o=rnd(O);const c=o.length===2?[0,o[0],0,o[1]]:[0,o[0],0,o[1],0,o[2]];T=opt(c);
+      const d=pDeg(c);
+      alts=[opt(c.map((v,i)=>i===0?1:v)),opt(c.map((v,i)=>i===d?0:v).concat([]).map((v,i)=>i===d-1?c[d]:v)),opt(c.map(v=>-v)),opt(c.map((v,i)=>i===2?0.5:v))];}}
+  else if(s===3){const n=rnd([2,3,3,4]);const a=rnd([0.5,-0.5,0.25,-0.25,1,-1]);
+    const xs=distinctRoots(n);const rs=xs.map(x=>({x,k:1}));T=fopt(a,rs);
+    const flip=rs.map(r=>({x:-r.x,k:1}));
+    const free=range(-3,3).filter(v=>!xs.includes(v));const one=rs.map((r,i)=>i===0?{x:rnd(free),k:1}:r);
+    alts=[fopt(-a,rs),fopt(a,flip),fopt(a,one),fopt(-a,flip)];}
+  else{const tmpl=rnd([[2,1],[1,2],[3,1],[2,2],[1,3],[2,1,1],[1,1,2]]);const a=rnd([0.5,-0.5,0.25,-0.25,1,-1]);
+    const xs=distinctRoots(tmpl.length);const rs=xs.map((x,i)=>({x,k:tmpl[i]}));T=fopt(a,rs);
+    const rot=rs.map((r,i)=>({x:r.x,k:rs[(i+1)%rs.length].k}));
+    const bump=rs.map((r,i)=>i===0?{x:r.x,k:r.k===1?2:r.k===2?3:1}:r);
+    const bump2=rs.map((r,i)=>i===rs.length-1?{x:r.x,k:r.k===2?1:2}:r);
+    alts=[fopt(-a,rs),fopt(a,rot),fopt(a,bump),fopt(a,bump2)];}
+  const uniq=[];for(const q of shuffle(alts))if(!same(q,T)&&!uniq.some(u=>same(u,q)))uniq.push(q);
+  if(uniq.length<3)return gen(s);
+  return {T,opts:shuffle([T,...uniq.slice(0,3)])};}
+const st={stufe:1,R:0,V:0,S:0,q:null,wrong:[],done:false,tip:false};
+let g=null,view=null;
+function mkView(c){const xr=[-4.2,4.2];let m=0;
+  for(let i=0;i<=200;i++){const x=-3.6+7.2*i/200;m=Math.max(m,Math.abs(pEval(c,x)));}
+  // y-Bereich: wichtiger Teil zwischen −3,3 und 3,3 gut sichtbar
+  let mm=0;for(let i=0;i<=200;i++){const x=-3.3+6.6*i/200;mm=Math.max(mm,Math.abs(pEval(c,x)));}
+  const Y=Math.min(Math.max(2,mm*0.75),Math.max(4,m*0.25),40);
+  return {xr,yr:[-Y,Y]};}
+function draw(){
+  const {xr,yr}=view;g=frame($("cv"),xr,yr);const c=st.q.T.c;
+  g.clip();
+  st.wrong.forEach(w=>curve(g,x=>pEval(w.c,x),C.s2,2.2,[7,5]));
+  curve(g,x=>pEval(c,x),C.s1,3.2);
+  g.unclip();
+  if(st.tip||st.done){dot(g,0,c[0],C.s4,6);label(g,"(0 | "+zs(c[0])+")",0,c[0],C.s4,8,-6);
+    roots(x=>pEval(c,x),-4.2,4.2,4000).forEach(r=>dot(g,r,0,C.s3,5));
+    // berührte Nullstellen (ohne Vorzeichenwechsel) ergänzen
+    for(let k=-8;k<=8;k++){const x=k/2;if(Math.abs(pEval(c,x))<1e-9)dot(g,x,0,C.s3,5);}}
+}
+function render(){
+  $("sR").textContent=st.R;$("sV").textContent=st.V;$("sS").textContent=st.S;
+  const box=$("opts");box.innerHTML="";
+  st.q.opts.forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o.txt;
+    if(st.done&&same(o,st.q.T))b.classList.add("ok");
+    if(st.wrong.some(w=>same(w,o)))b.classList.add("bad");
+    b.disabled=st.done||st.wrong.some(w=>same(w,o));
+    b.addEventListener("click",()=>pick(o));box.appendChild(b);});
+  draw();}
+function explain(){const c=st.q.T.c;const n=pDeg(c);
+  let t="Grad "+n+", Koeffizient vor x"+sup(n)+" "+(c[n]>0?"positiv":"negativ")+": "+globalTxt(c)+". ";
+  if(st.stufe===2)t+="Symmetrie: "+symTxt(c)+". ";
+  t+="Schnittpunkt mit der y-Achse: (0 | "+zs(c[0])+").";
+  return t;}
+function pick(o){if(st.done)return;st.V++;
+  if(same(o,st.q.T)){st.R++;st.S++;st.done=true;$("fb").innerHTML="<b style=\"color:var(--s3)\">Richtig!</b> "+explain();}
+  else{st.S=0;st.wrong.push(o);$("fb").innerHTML="<b style=\"color:var(--s2)\">Leider nicht.</b> Dein Term gehört zum rot gestrichelten Graphen. Versuche es noch einmal.";}
+  render();}
+function neu(){st.q=gen(st.stufe);view=mkView(st.q.T.c);st.wrong=[];st.done=false;st.tip=false;$("fb").textContent="";$("nr").textContent="Stufe "+st.stufe;render();}
+segBind("st",v=>{st.stufe=+v;$("stHint").textContent=HINT[v];neu();});
+$("next").addEventListener("click",neu);
+$("tip").addEventListener("click",()=>{st.tip=true;
+  const T={1:"Tipp: Wie verläuft der Graph ganz links und ganz rechts? Das verrät Grad (gerade/ungerade) und Vorzeichen. Der orange Punkt ist der Schnittpunkt mit der y-Achse.",
+    2:"Tipp: Ist der Graph spiegelbildlich zur y-Achse oder zum Ursprung? Prüfe dann, ob im Term nur gerade oder nur ungerade Exponenten stehen. Ein Absolutglied zählt als gerader Exponent!",
+    3:"Tipp: Die grünen Punkte sind die Nullstellen. Zu x₀ gehört der Faktor (x − x₀). Prüfe danach mit dem globalen Verhalten das Vorzeichen vorne.",
+    4:"Tipp: Schneidet der Graph wie eine Gerade (einfach), berührt er (doppelt) oder schneidet er flach (dreifach)?"};
+  $("fb").textContent=T[st.stufe];draw();});
+$("reset").addEventListener("click",()=>{st.R=st.V=st.S=0;neu();});
+$("stHint").textContent=HINT["1"];
+onTheme(draw);neu();
+}
+</script>
