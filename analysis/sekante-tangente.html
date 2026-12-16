@@ -130,11 +130,11 @@ canvas.plot.tiny{height:190px}
     <section class="panel" aria-label="Einstellungen">
       <div class="ctrl"><label for="fn">Funktion f</label><select id="fn"></select></div>
       <div class="ctrl">
-        <div class="ctrl-top"><label for="xR">Stelle x₀ (Punkt P)</label><span class="num" id="xV">1</span></div>
+        <div class="ctrl-top"><label for="xR">Stelle x₀ (Punkt P)</label><span class="num"><input id="xV" type="text" inputmode="decimal" value="1" aria-label="Stelle x₀ genau eingeben"></span></div>
         <input id="xR" type="range" min="-3" max="3" step="0.05" value="1">
       </div>
       <div class="ctrl">
-        <div class="ctrl-top"><label for="hR">Abstand h (Punkt Q)</label><span class="num" id="hV">1</span></div>
+        <div class="ctrl-top"><label for="hR">Abstand h (Punkt Q)</label><span class="num"><input id="hV" type="text" inputmode="decimal" value="1" aria-label="Abstand h genau eingeben"></span></div>
         <input id="hR" type="range" min="-2" max="2" step="0.01" value="1">
         <span class="hint">P und Q lassen sich auch im Bild ziehen.</span>
       </div>
@@ -185,7 +185,7 @@ canvas.plot.tiny{height:190px}
 
 <script>
 const $=id=>document.getElementById(id);
-const fN=n=>Math.round(n).toLocaleString("de-DE").replace(/\./g," ");
+const fN=n=>Math.round(n).toLocaleString("de-DE").replace(/\./g," ");
 const fD=(x,d)=>x.toFixed(d).replace(".",",");
 let C={};
 function readColors(){const cs=getComputedStyle(document.documentElement);
@@ -277,6 +277,7 @@ const F=[
 ];
 const st={fi:0,x:1,h:1};
 const sel=$("fn");F.forEach((o,i)=>{const op=document.createElement("option");op.value=i;op.textContent=o.name;sel.appendChild(op);});
+const xV=$("xV"),hV=$("hV");
 const cur=()=>F[st.fi];
 let g=null,raf=0;
 function clampH(h){const o=cur();
@@ -297,7 +298,8 @@ function draw(){
   dot(g,x,y,C.s1,7);label(g,"P",x,y,C.s1,-10,-8,"right");
   dot(g,x+h,q,C.s2,7);label(g,"Q",x+h,q,C.s2,8,-8);
   const u=o.unit||"";
-  $("xV").textContent=fmtS(x,2);$("hV").textContent=fmtS(h,3);
+  if(document.activeElement!==xV)xV.value=fmtS(x,3);
+  if(document.activeElement!==hV)hV.value=fmtS(h,3);
   $("v1").textContent=fmtS(h,3);$("v2").textContent=fmt(q-y,4);$("v3").textContent=fmt(m,4)+u;
   $("v4").textContent=isFinite(mt)?fmt(mt,4)+u:"existiert nicht";
   $("l2").textContent=o.v?"Δs = s(t₀+h) − s(t₀)":"Δy = f(x₀+h) − f(x₀)";
@@ -313,7 +315,7 @@ function draw(){
   $("note").textContent=isFinite(mt)?"Grenzwert für h → 0: "+(o.v?"s′(":"f′(")+fmtS(x,2)+") = "+fmtS(mt,4)+u+" ("+(s<0?"von links":"von rechts")+")":"Die Differenzenquotienten wachsen über alle Grenzen: kein Grenzwert.";
 }
 function setH(h){st.h=clampH(h);$("hR").value=st.h;draw();}
-function setX(x){const o=cur();st.x=Math.round(Math.max(o.dom[0],Math.min(o.dom[1],x))*20)/20;$("xR").value=st.x;st.h=clampH(st.h);$("hR").value=st.h;draw();}
+function setX(x,snap=true){const o=cur();x=Math.max(o.dom[0],Math.min(o.dom[1],x));st.x=snap?Math.round(x*20)/20:x;$("xR").value=st.x;st.h=clampH(st.h);$("hR").value=st.h;draw();}
 function setF(i){stop();st.fi=i;const o=cur();const r=$("xR");r.min=o.dom[0];r.max=o.dom[1];st.x=o.x0;r.value=o.x0;st.h=1;$("hR").value=1;draw();}
 function stop(){cancelAnimationFrame(raf);raf=0;$("go").textContent="h → 0";}
 $("go").addEventListener("click",()=>{if(raf){stop();return;}
@@ -325,6 +327,16 @@ $("go").addEventListener("click",()=>{if(raf){stop();return;}
 $("reset").addEventListener("click",()=>{stop();setH(1);});
 $("xR").addEventListener("input",e=>{stop();setX(+e.target.value);});
 $("hR").addEventListener("input",e=>{stop();setH(+e.target.value);});
+/* genaue Eingabe über die Textfelder */
+const numFrom=el=>parseFloat(el.value.replace(/\s/g,"").replace("−","-").replace(",","."));
+function xFromField(){const v=numFrom(xV);if(isFinite(v)){stop();setX(v,false);}xV.value=fmtS(st.x,3);}
+function hFromField(){const v=numFrom(hV);if(isFinite(v)){stop();setH(v);}hV.value=fmtS(st.h,3);}
+xV.addEventListener("change",xFromField);
+hV.addEventListener("change",hFromField);
+xV.addEventListener("blur",()=>{xV.value=fmtS(st.x,3);});
+hV.addEventListener("blur",()=>{hV.value=fmtS(st.h,3);});
+xV.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();xFromField();xV.blur();}});
+hV.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();hFromField();hV.blur();}});
 sel.addEventListener("change",e=>setF(+e.target.value));
 ["tri","tan"].forEach(id=>$(id).addEventListener("change",draw));
 let which="P";
